@@ -12,7 +12,7 @@
 
 | Plugin | What it does |
 |---|---|
-| 🧭 **[Astrolabe](plugins/astrolabe)** | Takes a GitHub issue to a pull request, with your approval at each key step |
+| <img src="plugins/astrolabe/assets/logo.svg" alt="" width="24" align="top"> **[Astrolabe](plugins/astrolabe)** | Takes a GitHub issue to a pull request, with your approval at each key step |
 
 ## Install
 

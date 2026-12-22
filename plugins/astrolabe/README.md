@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🧭 Astrolabe
+<img src="assets/logo.svg" alt="Astrolabe logo" width="160">
+
+# Astrolabe
 
 **From GitHub issue to pull request, with you in control.**
 
