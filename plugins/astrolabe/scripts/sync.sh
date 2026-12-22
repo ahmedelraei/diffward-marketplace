@@ -349,6 +349,55 @@ config() {
   fi
 }
 
+# Full output goes to a log; only the verdict and a failure's tail are printed.
+# Runs nothing but the commands in the config, so allowing this script allows no others.
+check() {
+  local n="$1" d names name cmd log start code failed=0
+  shift
+  d="$(issue_dir "$n")"
+  names="$(config '.checks | to_entries[] | select(.value != null) | .key')"
+  if [ $# -gt 0 ]; then
+    for name in "$@"; do
+      echo "$names" | grep -qxF -- "$name" || die "no check named '$name' in the config"
+    done
+    names="$(printf '%s\n' "$@")"
+  fi
+  [ -n "$names" ] || { echo "no checks configured"; return 0; }
+  while IFS= read -r name; do
+    cmd="$(config ".checks[$(jq -n --arg k "$name" '$k')]")"
+    log="$d/check-$(echo "$name" | tr -c 'A-Za-z0-9\n' '-').log"
+    start=$SECONDS; code=0
+    ( cd "$(root)" && bash -c "$cmd" ) > "$log" 2>&1 < /dev/null || code=$?
+    if [ "$code" -eq 0 ]; then
+      echo "pass  $name  $((SECONDS - start))s  $cmd"
+    else
+      failed=1
+      echo "FAIL  $name  $((SECONDS - start))s  exit $code  $cmd"
+      echo "      full log, $(grep -c '' "$log" || true) lines: $log"
+      tail -n 40 "$log" | sed $'s/\x1b\\[[0-9;]*[A-Za-z]//g' | cut -c1-300
+    fi
+  done <<< "$names"
+  return $failed
+}
+
+# Saves the newest report of a kind, own or the main issue's, and prints the file's path.
+report() {
+  local n="$1" kind="$2" d parent text
+  case "$kind" in explore|root-cause|verify|review) ;; *) die "report: use explore|root-cause|verify|review" ;; esac
+  pull "$n" || return 1
+  d="$(issue_dir "$n")"
+  # shellcheck disable=SC2046
+  text="$(gh issue view "$n" $(gh_repo_args) --json comments \
+    -q "[.comments[].body | select(startswith(\"<!-- astrolabe:$kind -->\"))] | last // empty")" || return 1
+  if [ -n "$text" ]; then
+    printf '%s\n' "$text" > "$d/$kind.md"
+    echo "$d/$kind.md"
+    return 0
+  fi
+  parent="$(parent_in "$d/body.md")"
+  [ -z "$parent" ] || report "$parent" "$kind"
+}
+
 # Labels win over title prefixes; prints nothing when undecidable so the caller asks.
 detect_type() {
   local n="$1" d cfg t
@@ -504,6 +553,9 @@ usage: sync.sh <command> [args]
   review-target <issue-or-pr>         the PRs and branches of an issue, or the issues of a PR
   pr-review <pr> <comment|request-changes|approve> <body-file> [comments-json]
                                       post a PR review; needs ASTROLABE_REVIEW_SHA
+  report <issue> <explore|root-cause|verify|review>
+                                      save the newest report to a file, print its path; empty if none
+  check <issue> [name...]             run the configured checks; prints verdicts, logs the rest
   comment <issue> <file>              post a comment
   stage <issue> <spec|planned|in-progress|review>
   ensure-labels                       create the astrolabe:* stage labels
@@ -557,6 +609,8 @@ main() {
       cat "$(issue_dir "$1")/${2:-body}.md" ;;
     set-section) need gh; need jq; set_section "$@" ;;
     tick) need gh; need jq; tick "$@" ;;
+    report) need gh; need jq; report "$@" ;;
+    check) need jq; check "$@" ;;
     comment) need gh; comment "$@" ;;
     stage) need gh; stage "$@" ;;
     ensure-labels) need gh; ensure_labels ;;

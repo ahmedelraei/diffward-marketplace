@@ -6,7 +6,7 @@ argument-hint: "<#issue> [--draft]"
 
 # astrolabe: ship
 
-Read `../../references/conventions.md` (relative to this skill's directory) first.
+First read `../../references/conventions.md` (relative to this skill's directory), unless its text is already in this conversation.
 
 ## 1. Load
 1. `sync pull N`, then resolve the type and track. Read `spec.md`, `plan.md` and `state.json`.
@@ -30,7 +30,7 @@ If there are no commits ahead of the base branch, there is nothing to ship: say 
 
 ## 4. Pre-flight
 1. **Plan:** list any unticked tasks. If there are some, ask whether to ship anyway, which suggests opening the PR as a draft.
-2. **Checks:** if `state.verified` is not the current `HEAD` sha, run each configured check (`sync config .checks`, skipping nulls). A failing check stops the ship: report the failing output (trimmed) and stop.
+2. **Checks:** if `state.verified` is not the current `HEAD` sha, run `sync check N`. A failing check stops the ship: report the failing output (trimmed) and stop.
 3. **Fix track:** confirm the repro test from T1 exists in the diff (`git diff origin/<base>...HEAD --stat`) unless `types.requireReproTest.fix` is false.
 4. If `git fetch origin <base>` shows that the base branch has moved and `git merge-tree` reports conflicts, stop and tell the user. Do not rebase on your own.
 
@@ -39,6 +39,7 @@ Fill `$PLUGIN/templates/<track>/pr-body.md` (the light track uses the feat templ
 - **Title:** `<type>(<scope>): <issue title in imperative form>`.
 - **feat and light:** What = the spec's goal in one or two sentences; How = the approach and main decisions from the approved design (`sync design N`), with its most useful diagram, or the plan tasks summarised when there is no design; Acceptance criteria = the spec's criteria, checked only where a check or test proves them.
 - **fix:** Root cause = `state.rootCause` (`file:line` and the summary); Fix = what changed and why it is minimal; Regression test = the test from T1.
+- Write it from the spec, the plan, the design and `git log --oneline`, not by re-reading the diff.
 - **Verification:** the checks run and their results; no claims beyond what actually ran.
 - The issue reference is `Closes #N` for feat and light, and `Fixes #N` for fix.
 - For a sub-issue (`sync parent N` prints a number), add `Part of #<parent>` on its own line. Never write `Closes` or `Fixes` for the main issue: merging one part must not close it.

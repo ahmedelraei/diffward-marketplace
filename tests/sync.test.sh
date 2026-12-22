@@ -234,6 +234,34 @@ s3 pr-review 71 comment "$T/rev.md" >/dev/null 2>&1 || true
 ASTROLABE_REVIEW_SHA=b s3 pr-review 71 merge "$T/rev.md" >/dev/null 2>&1 || true
 check "review: bad calls post nothing" "$(ls "$T/prs.json.posted" 2>/dev/null)" ""
 
+# quiet checks
+mkdir -p "$T/chk/sub"; git -C "$T/chk" init -q; mkdir -p "$T/chk/.diffward"
+cat > "$T/chk/.diffward/astrolabe.json" <<'J'
+{"checks":{"lint":"echo all good","typecheck":null,"test":"for i in $(seq 1 200); do echo line $i; done; printf '\\033[31mboom \"x\"\\033[0m\\n'; exit 3","unit tests":"pwd; cat"}}
+J
+sc() { ( cd "$T/chk/sub" && unset ASTROLABE_ROOT && "$S" "$@" ); }
+code=0; out="$(sc check 5)" || code=$?
+check "check: fails when one fails" "$code" "1"
+check "check: runs every check" "$(echo "$out" | grep -cE '^(pass|FAIL)  ')" "3"
+check "check: passing output is not printed" "$(echo "$out" | grep -c '^all good')" "0"
+check "check: shows the end of a failure" "$(echo "$out" | grep -E '^(line|boom)' | sed -n '1p;$p' | tr '\n' '|')" 'line 162|boom "x"|'
+check "check: keeps the full log" "$(grep -c '' "$T/chk/.diffward/astrolabe/5/check-test.log")" "201"
+check "check: runs at the repository root" "$(basename "$(cat "$T/chk/.diffward/astrolabe/5/check-unit-tests.log")")" "chk"
+code=0; out="$(sc check 5 lint)" || code=$?
+check "check: one by name" "$code:$(echo "$out" | wc -l | tr -d ' ')" "0:1"
+if sc check 5 'echo hi' >/dev/null 2>&1; then check "check: refuses commands not in the config" yes no; else echo "ok   check: refuses commands not in the config"; fi
+if sc check 5 typecheck >/dev/null 2>&1; then check "check: a null check is not runnable" yes no; else echo "ok   check: a null check is not runnable"; fi
+echo '{}' > "$T/chk/.diffward/astrolabe.json"
+check "check: none configured" "$(sc check 5)" "no checks configured"
+
+# reports
+jq '.comments = [{"body":"<!-- astrolabe:explore -->\nold"},{"body":"human"},{"body":"<!-- astrolabe:explore -->\nnew \"q\"\nend"}]' "$GHS/1.json" > "$GHS/t" && mv "$GHS/t" "$GHS/1.json"
+check "report: newest one wins" "$(sed 1d "$(s2 report 1 explore)")" "$(printf 'new "q"\nend')"
+check "report: sub-issue uses the main issue's" "$(s2 report 2 explore)" "$T/repo2/.diffward/astrolabe/1/explore.md"
+check "report: empty when there is none" "$(s2 report 1 verify)" ""
+if s2 report 1 ../x >/dev/null 2>&1; then check "report: rejects unknown kinds" yes no; else echo "ok   report: rejects unknown kinds"; fi
+check "session settings" "$(s2 config '"\(.flow.pauseAfterPlan) \(.implement.tasksPerAgent)"')" "true 3"
+
 # working copy location
 check "working copy is invisible to git" "$(git -C "$T/repo2" status --porcelain)" ""
 OLD="$T/old"; mkdir -p "$OLD/.astrolabe/66" "$OLD/.claude"; git -C "$OLD" init -q
@@ -250,5 +278,11 @@ check "only the config shows in git" "$(git -C "$OLD" status --porcelain -uall |
 P="$(cd "$(dirname "$0")/.." && pwd)/plugins/astrolabe"
 check "no description is cut off by a YAML comment" \
   "$(grep -lE '^description: [^"].* #' "$P"/skills/*/SKILL.md "$P"/agents/*.md || true)" ""
+
+check "every skill loads the conventions once" \
+  "$(grep -L 'conventions.md` (relative to this skill.s directory), unless its text is already' "$P"/skills/*/SKILL.md || true)" ""
+used="$(grep -ohE '`sync [a-z-]+' "$P"/skills/*/SKILL.md "$P"/references/*.md | sed 's/`sync //' | sort -u)"
+known="$("$S" help | sed -nE 's/^  ([a-z-]+)( .*)?$/\1/p' | sort -u; echo help)"
+check "every sync command in the docs exists" "$(comm -23 <(echo "$used") <(echo "$known" | sort -u) | tr '\n' ' ')" ""
 
 exit $fail

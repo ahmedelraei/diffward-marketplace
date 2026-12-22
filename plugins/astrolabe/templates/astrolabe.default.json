@@ -66,5 +66,11 @@
   "design": {
     "enabled": true,
     "approve": true
+  },
+  "flow": {
+    "pauseAfterPlan": true
+  },
+  "implement": {
+    "tasksPerAgent": 3
   }
 }

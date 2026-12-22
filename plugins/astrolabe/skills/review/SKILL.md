@@ -6,7 +6,7 @@ argument-hint: "<#issue or #PR> [--branch <name>] [--local] [--run]"
 
 # astrolabe: review
 
-Read `../../references/conventions.md` (relative to this skill's directory) first.
+First read `../../references/conventions.md` (relative to this skill's directory), unless its text is already in this conversation.
 
 This is a reviewer's view of someone's work. It changes no code, no labels and no Astrolabe state, and never touches the user's own branch or uncommitted changes. For work Astrolabe built itself, `/astrolabe:verify` is the step before shipping.
 
@@ -42,7 +42,7 @@ If a requirement can be read in two ways and the verdict depends on it, ask the 
 
 **Checks:**
 - For a PR, read the CI results: `gh pr checks <pr>`.
-- Do not run the author's code by default. With `--run`, or when there is no CI and the user agrees, run the configured checks (`sync config .checks`) inside the worktree. Install dependencies there only after asking. For a PR from a fork (`fork: true`), say plainly that this runs someone else's code on this computer, and ask even with `--run`.
+- Do not run the author's code by default. With `--run`, or when there is no CI and the user agrees, run the configured checks (`sync config .checks`) inside the worktree, with the output redirected to a file. Do not use `sync check` here: it is for the user's own checkout. Install dependencies there only after asking. For a PR from a fork (`fork: true`), say plainly that this runs someone else's code on this computer, and ask even with `--run`.
 
 ## 4. Review
 Run the **`astrolabe-reviewer`** agent (registered as `astrolabe:astrolabe-reviewer`) on the model from `sync agent-model reviewer` (pass no model when it prints nothing). Give it:

@@ -8,7 +8,7 @@
 
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fahmedelraei%2Fdiffward-plugins%2Fmain%2Fplugins%2Fastrolabe%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=blue)](.claude-plugin/plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Commands](#commands) · [Review](#review-a-teammates-work) · [Configure](#configure)
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Commands](#commands) · [Review](#review-a-teammates-work) · [Use fewer tokens](#use-fewer-tokens) · [Configure](#configure)
 
 </div>
 
@@ -105,6 +105,7 @@ flowchart TB
 | `--from <stage>` | Redo a stage, then continue |
 | `--type <type>` | Set the type: `feat`, `fix`, `refactor`, `perf`, `chore` or `docs` |
 | `--skip-explore` | Skip the impact analysis for a feature |
+| `--no-pause` | Keep going after the plan instead of stopping for a fresh session |
 | `--draft` | Open the pull request as a draft |
 | `--all` | Keep going through every sub-issue that is ready |
 
@@ -123,6 +124,16 @@ Give it an issue or a pull request number. It checks the work against every requ
 - Nothing is posted on the pull request unless you say so.
 - The issue doesn't have to be written with Astrolabe.
 
+## Use fewer tokens
+
+Every step re-reads the whole conversation, so long sessions cost the most. Astrolabe keeps them short:
+
+- **A fresh session for building.** After planning a feature, `flow` stops. Open a new session, or run `/clear`, and run `/astrolabe:flow` with the issue number. Everything it needs is in the issue.
+- **Code stays with the agents.** Agents read the code and report back. Checks print pass or fail, with the full log saved to a file.
+- **Related tasks share an agent,** so the same code isn't learned twice. Each task still gets its own checks and commit.
+
+It also helps to turn off connectors and plugins you don't need while coding.
+
 ## Configure
 
 `init` writes `.diffward/astrolabe.json`. Include only what you want to change.
@@ -136,6 +147,8 @@ Give it an issue or a pull request number. It checks the work against every requ
 | `design` | on, with approval | The design stage: `enabled`, `approve` |
 | `split` | on, 8 tasks | Splitting large features: `enabled`, `maxTasks` |
 | `agents` | see below | The model each agent uses |
+| `flow.pauseAfterPlan` | `true` | Stop after planning a feature, to build in a fresh session |
+| `implement.tasksPerAgent` | `3` | How many related tasks one agent may do; `1` uses a new agent for each |
 | `storage` | `github` | `local` or `both` also save the spec, design and plan as files in your repository |
 
 <details>

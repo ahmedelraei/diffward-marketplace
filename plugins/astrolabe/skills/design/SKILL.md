@@ -6,15 +6,15 @@ argument-hint: "<#issue>"
 
 # astrolabe: design
 
-Read `../../references/conventions.md` (relative to this skill's directory) first.
+First read `../../references/conventions.md` (relative to this skill's directory), unless its text is already in this conversation.
 
 The spec says **what** to build. The design says **how**, and the user approves it before any plan is written.
 
 ## 1. Load
-1. `sync pull N`, then resolve the type and track. Read `spec.md`, the newest `<!-- astrolabe:explore -->` report, any existing design (`sync design N`) and the repo's `CLAUDE.md`.
+1. `sync pull N`, then resolve the type and track. Read `spec.md`, the newest explore report (the file `sync report N explore` prints), any existing design (`sync design N`) and the repo's `CLAUDE.md`.
 2. If there is no spec, offer `/astrolabe:spec N` and stop. The `light` track needs no design: say so.
 3. For a sub-issue, `sync design N` prints the main issue's design. Design only what this slice adds or changes. If nothing differs, say so and stop.
-4. Read the code the change goes through, plus one or two similar features that already exist. Their way of doing things is the default answer to most technical questions.
+4. Work from the report's **Patterns to follow** and **Technical choices**. How similar features are already built is the default answer to most technical questions. Open only the lines you need to name things correctly. When the report leaves something out, run the `astrolabe-explorer` agent with those precise questions instead of reading through the code here.
 
 ## 2. Ask the technical questions
 Go through the list and note each point where **more than one reasonable option exists and the codebase has no clear convention**:

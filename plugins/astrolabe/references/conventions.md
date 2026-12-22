@@ -1,6 +1,6 @@
 # Astrolabe conventions
 
-Every Astrolabe skill follows these rules. Read this file once per session before running any Astrolabe skill.
+Every Astrolabe skill follows these rules. Read this file once per session, not once per skill: read it again only when its text is no longer in the conversation, for example after a compaction.
 
 ## Locating the plugin
 
@@ -18,6 +18,18 @@ Requires `git`, `gh` (authenticated) and `jq`. If one is missing, stop and tell 
 - `.diffward/astrolabe/<issue>/` is a gitignored working copy: `issue.json`, `body.md`, `spec.md`, `plan.md`, `state.json`. Read from it freely; run `sync pull <issue>` at the start of every skill (it is a no-op when nothing changed). Never treat a cache file as newer than GitHub.
 - `state.json` holds Astrolabe's own progress: `type`, `track`, `stage`, `branch`, `rootCause`, `reproTest`, `verified` (the sha that passed verification, or null), `pr`. Use `sync state <issue> get|set`. Values passed to `set` are JSON (`'"fix"'`, `true`, `'["T1"]'`).
 - If config `storage` is `local` or `both`, also write the spec to `<paths.specs>/<issue>-<slug>.md` the design to `<paths.designs>/<issue>-<slug>.md` and the plan to `<paths.plans>/<issue>-<slug>.md`. With `local`, GitHub still gets the plan checklist so progress stays visible.
+
+## Keep the session small
+
+Every step re-reads the whole conversation, so whatever is loaded here is paid for again and again. This session coordinates; the agents read the code.
+
+- **Source files:** work from the explorer's report. Open only the lines you need (the cited range, about 60 lines at most), never a whole file to look around. When facts are missing, ask an explorer a precise question.
+- **Diffs:** use `git diff --stat` and `git log --oneline`. Read a single file's hunk only to settle a specific doubt. The reviewer reads the full diff.
+- **Checks:** run them with `sync check N [name]`. It prints pass or fail with the end of the log, and keeps the full log in the working copy. Search that log instead of printing it. For any other command with long output, redirect it to a file in `sync dir N` and read the end.
+- **Issue data:** read each cached file once. `sync report N <kind>` saves the newest report to a file and prints its path; do not print every comment to find one.
+- **Handing work to an agent:** give it the paths of the files to read, not their text.
+
+This never justifies skipping a check, a review, an approval, or the confirmation of a blocking finding.
 
 ## Issue comments
 

@@ -6,15 +6,14 @@ argument-hint: "<#issue> [--type feat|fix|refactor|perf|chore|docs]"
 
 # astrolabe: plan
 
-Read `../../references/conventions.md` (relative to this skill's directory) first.
+First read `../../references/conventions.md` (relative to this skill's directory), unless its text is already in this conversation.
 
 ## 1. Load
 1. `sync pull N`, then resolve the type and track.
-2. Read `spec.md`, `plan.md` and `state.json`, the comments (look for the `<!-- astrolabe:explore -->` impact report and the `<!-- astrolabe:root-cause -->` comment) and the repo's `CLAUDE.md`, if any, for conventions.
+2. Read `spec.md`, `plan.md`, `state.json` and the newest report (the file `sync report N explore` or `sync report N root-cause` prints). For later decisions, read only the comments people wrote: `gh issue view N --json comments -q '.comments[] | select(.body | startswith("<!-- astrolabe:") | not) | "\(.author.login): \(.body)"'`.
 3. feat and fix tracks need a spec. If `spec.md` is empty, say so and offer to run `/astrolabe:spec N` first.
 4. If `sync children N` is not empty, this issue is already split: do not plan it. Point to its sub-issues.
-5. If `sync parent N` prints a number, this is a sub-issue. Also read the main issue's spec and its explore report (`gh issue view <parent> --comments`), and plan only this slice.
-
+5. If `sync parent N` prints a number, this is a sub-issue. Also read the main issue's spec; `sync report N explore` already falls back to its report. Plan only this slice.
 6. feat track: read the approved design (`sync design N`). If there is none and `sync config .design.enabled` is `true`, offer `/astrolabe:design N` first. The plan carries out the design. If a task would have to depart from it, take that back to the user instead of planning around it.
 7. Settle open questions first. If the spec has unanswered questions or "Assumed" points (specs written by older versions can), or the explore report does, ask the user and update the spec with `sync set-section N spec <file>` before planning.
 
@@ -31,6 +30,7 @@ Write the tasks into a temp file from `$PLUGIN/templates/<track>/plan.md` (the l
 - Task lines are always `- [ ] T<n> — <task> · done when: <check>`; `sync tick` depends on this format.
 - One task is one commit and leaves the build green. The tests for a change belong in the same task as the change.
 - Order tasks so that each one builds only on the ones before it. Name the files or modules each task touches.
+- Where the order allows it, keep tasks in the same files or module next to each other: `implement` gives neighbours to one agent. Do not cut one small change into several tasks.
 - **feat track:** use the spec's acceptance criteria, the approved design and the explore report. Cover every acceptance criterion with at least one task, and write the AC id into the task (`(AC2)`). Then do the size check below.
   - `perf`: T1 measures the baseline unless the spec already has it; the last task measures again.
   - **Size check** (skip it when `sync config .split.enabled` is false, or for a sub-issue): if the draft needs more than `split.maxTasks` tasks, or holds parts that could be merged and used separately, do not publish it. Tell the user why it is large, name the likely slices in a line each, and ask: split into sub-issues (recommended), or keep one plan? This is a short choice, so a question dialog is fine. On split, continue with `/astrolabe:split N` and write no plan. For a sub-issue that is still too large, say so and suggest adding a sibling.

@@ -1,12 +1,12 @@
 ---
 name: flow
 description: Run the whole Astrolabe pipeline for a GitHub issue, from issue to pull request, choosing the stages by the issue's track. Features go spec → explore → design → plan → implement → verify → ship. Fixes go bug report → root cause → plan → implement → verify → ship. Chores and docs go plan → implement → verify → ship. A large feature is split into sub-issues, and flow works through them, one pull request each. It stops at the configured approval gates and resumes from wherever the issue stands. Use when the user asks to take an issue end to end, work on an issue, fix a bug from an issue, or continue an Astrolabe issue.
-argument-hint: "<#issue | \"idea or bug description\"> [--type …] [--until <stage>] [--from <stage>] [--skip-explore] [--draft] [--all]"
+argument-hint: "<#issue | \"idea or bug description\"> [--type …] [--until <stage>] [--from <stage>] [--skip-explore] [--no-pause] [--draft] [--all]"
 ---
 
 # astrolabe: flow
 
-Read `../../references/conventions.md` (relative to this skill's directory) first.
+First read `../../references/conventions.md` (relative to this skill's directory), unless its text is already in this conversation.
 
 `flow` decides which stage runs next and hands it to that stage's skill. It does no stage work itself. Each stage skill keeps its own rules, gates and safety checks; `flow` never weakens them.
 
@@ -35,6 +35,7 @@ Run `sync next N [true|false]`, passing `true` when `--skip-explore` was given. 
 
 - `--from <stage>` re-runs that stage once even though it is complete, for example after the spec changed. After it, go back to `sync next`.
 - `--until <stage>` stops after that stage finishes (e.g. `--until plan` to review the plan before any code is written).
+- `--no-pause` skips the stop for a fresh session (section 3).
 - `--all` keeps going through the sub-issues that are ready instead of stopping after one (section 4).
 - Before the first stage, tell the user in one line where the issue stands and which stages are left, e.g. `#42 fix · root cause → plan → implement → verify → ship`.
 
@@ -47,13 +48,20 @@ Invoke the stage's skill (the Skill tool, `astrolabe:<name>`, with the issue num
 - `verify` returns `changes needed`. Show the blocking findings and offer the routes `verify` suggests. Do not re-plan or re-implement on your own;
 - `sync next` returns the same stage twice in a row, which means the stage did not complete. Report it rather than looping.
 
+**Pause for a fresh session** when all of these hold:
+- the plan, or the split into sub-issues, was just published;
+- the track is `feat`, and this session also ran `spec`, `explore` or `design` for the issue;
+- `sync config .flow.pauseAfterPlan` is `true`, and `--no-pause` was not given.
+
+By then the conversation is full of questions and drafts that building does not need, and every later step would re-read them. Everything that matters is on GitHub. Stop, and say so in two lines: the plan is saved, and building is cheaper in a new session (or after `/clear`) with `/astrolabe:flow N`. If the user would rather go on here, go on.
+
 When `flow` stops before `done`, end with the exact command that resumes: `/astrolabe:flow N`, plus any options still in effect.
 
 ## 4. Sub-issues
 `plan` may split a large feature (`/astrolabe:split`). From then on `sync next N` works from the sub-issues in `facts.children`, each with a status: `done` (closed), `review` (PR open), `active` (started), `ready`, or `blocked` (waits for a sibling to be merged).
 
 - **`sub-issue`:** show the list with statuses in a few lines. Take the first `active` one, otherwise the first `ready` one, and run this whole flow on it: its own `sync next`, stages, gates, branch and PR. Its spec was approved in the split and it inherits the main issue's design, so it starts at `plan`. `--draft` carries over. `--until` applies to the sub-issue.
-- **After its PR is open, stop** and report what can start next. With `--all`, run `sync next N` again and go on while it returns `sub-issue`.
+- **After its PR is open, stop** and report what can start next, with the command to run in a new session. With `--all`, run `sync next N` again and go on while it returns `sub-issue`.
 - **`waiting`:** list the PRs to merge and what each one unblocks, then stop. Never merge them, and never start a blocked sub-issue on top of an unmerged branch.
 - **`done`:** every sub-issue is closed. Go through the main issue's acceptance criteria one by one, and say which sub-issue delivered each. Name any that were closed without being delivered. If all are met, tell the user the main issue can be closed. Do not close it yourself.
 

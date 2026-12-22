@@ -6,12 +6,12 @@ argument-hint: "<#issue>"
 
 # astrolabe: split
 
-Read `../../references/conventions.md` (relative to this skill's directory) first.
+First read `../../references/conventions.md` (relative to this skill's directory), unless its text is already in this conversation.
 
 The main issue keeps the overall spec and the list of sub-issues. All code is written in the sub-issues, each with its own plan, branch and PR.
 
 ## 1. Load
-1. `sync pull N`, then resolve the type and track. Read `spec.md`, the approved design (`sync design N`), the newest `<!-- astrolabe:explore -->` comment and the repo's `CLAUDE.md`.
+1. `sync pull N`, then resolve the type and track. Read `spec.md`, the approved design (`sync design N`), the newest explore report (the file `sync report N explore` prints) and the repo's `CLAUDE.md`.
 2. Stop, with the reason, when:
    - the track is not `feat`. Fixes, chores and docs are not split;
    - there is no spec. Offer `/astrolabe:spec N`;

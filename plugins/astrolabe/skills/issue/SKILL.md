@@ -6,7 +6,7 @@ argument-hint: "<#issue | \"idea or bug description\"> [--type feat|fix|refactor
 
 # astrolabe: issue
 
-Read `../../references/conventions.md` (relative to this skill's directory) first.
+First read `../../references/conventions.md` (relative to this skill's directory), unless its text is already in this conversation.
 
 ## Existing issue (`#N`, `N` or an issue URL)
 1. `sync pull N`. If the issue is closed, say so and stop unless the user wants to continue anyway.

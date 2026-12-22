@@ -6,7 +6,7 @@ argument-hint: "<#issue>"
 
 # astrolabe: verify
 
-Read `../../references/conventions.md` (relative to this skill's directory) first.
+First read `../../references/conventions.md` (relative to this skill's directory), unless its text is already in this conversation.
 
 ## 1. Load
 1. `sync pull N`, then resolve the type and track. Read `spec.md`, `plan.md` and `state.json`.
@@ -15,7 +15,7 @@ Read `../../references/conventions.md` (relative to this skill's directory) firs
 4. List open plan tasks (`sync tasks N open`). Verification still runs, but the result can be `pass` only when no tasks are open.
 
 ## 2. Checks
-Run every configured check (`sync config .checks`, skipping nulls), the whole suite rather than a narrow subset. Record each command, pass or fail, its duration and, for a failure, the key output lines.
+Run `sync check N`: every configured check, the whole suite rather than a narrow subset. Record each command, pass or fail, its duration and, for a failure, the key output lines.
 
 ## 3. Track-specific proof
 - **fix track**, with `state.reproTest` set:
@@ -29,11 +29,11 @@ Run every configured check (`sync config .checks`, skipping nulls), the whole su
 ## 4. Review
 Run the **`astrolabe-reviewer`** agent (registered as `astrolabe:astrolabe-reviewer`) on the model from `sync agent-model reviewer` (pass no model when it prints nothing). Give it:
 - the base (`origin/<base>`), the issue number and title;
-- the spec with its acceptance criteria (feat), or the bug report plus `state.rootCause` and the regression paths from T3 (fix);
-- the approved design (`sync design N`), when there is one;
+- the path of `spec.md`, which holds the acceptance criteria (feat) or the bug report (fix); for a fix also `state.rootCause` and the regression paths from T3;
+- the path of the approved design, when there is one: `sync design N > "$(sync dir N)/design.md"`;
 - the type, so it applies the refactor and fix rules.
 
-Check each blocking finding before reporting it: open the cited `path:line` and confirm the failing scenario holds. Downgrade or drop the findings you cannot confirm, and say so.
+Check each blocking finding before reporting it: open the lines around the cited `path:line` and confirm the failing scenario holds. Downgrade or drop the findings you cannot confirm, and say so.
 
 ## 5. Result
 The result is `pass` only if every check is green, the track proof holds, no plan tasks are open, and no confirmed blocking finding remains. Anything else is `changes needed`.

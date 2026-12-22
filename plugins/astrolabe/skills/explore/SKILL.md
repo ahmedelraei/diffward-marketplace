@@ -6,25 +6,25 @@ argument-hint: "<#issue> [--type …] [--mode impact|root-cause]"
 
 # astrolabe: explore
 
-Read `../../references/conventions.md` (relative to this skill's directory) first.
+First read `../../references/conventions.md` (relative to this skill's directory), unless its text is already in this conversation.
 
 ## 1. Load
 1. `sync pull N`, then resolve the type and track.
 2. Mode: `--mode` if given; otherwise `root-cause` for the fix track and `impact` for everything else. The light track usually needs neither: say so, and continue only if the user asks.
 3. The mode needs input to work from. `impact` needs `spec.md` (otherwise offer `/astrolabe:spec N`). `root-cause` needs the bug report in `spec.md`, or at least repro information in the issue body.
-4. If a report for this mode already exists (a comment starting with `<!-- astrolabe:explore -->` or `<!-- astrolabe:root-cause -->`) and the spec has not changed since it was posted, show it and ask whether to re-run.
+4. If a report for this mode already exists (`sync report N explore` or `sync report N root-cause` prints a path) and the spec has not changed since it was posted, show it and ask whether to re-run.
 
 ## 2. Investigate
 Run the **`astrolabe-explorer`** agent (registered as `astrolabe:astrolabe-explorer`) on the model from `sync agent-model explorer impact` or `sync agent-model explorer rootCause`. If that prints nothing, pass no model, so the agent inherits the session's. Give it:
 - the mode;
 - the issue number, title and URL;
-- `spec.md` in full (the spec or the bug report);
-- for root-cause, the repro details and error output from the body and comments;
+- the path of `spec.md` (the spec or the bug report);
+- for root-cause, the repro details and error output from the body and comments that are not in it;
 - the scratch directory: the output of `sync dir N`.
 
 For a large repo or a change that spans several areas, run one explorer per area in parallel, each given its own area, then merge their reports into one and drop duplicates.
 
-Read the report critically before publishing it. Spot-check two or three of its `path:line` claims. If a claim does not hold up, fix it or remove it. Never publish a claim you could not confirm.
+Read the report critically before publishing it. Spot-check two or three of its `path:line` claims, opening only those lines. If a claim does not hold up, fix it or remove it. Never publish a claim you could not confirm.
 
 ## 3. Publish
 - **impact:** write `<!-- astrolabe:explore -->`, then `### Impact analysis`, then the report, to a file, and run `sync comment N <file>`.
