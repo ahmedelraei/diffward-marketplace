@@ -132,6 +132,18 @@ Every step re-reads the whole conversation, so long sessions cost the most. Astr
 - **Code stays with the agents.** Agents read the code and report back. Checks print pass or fail, with the full log saved to a file.
 - **Related tasks share an agent,** so the same code isn't learned twice. Each task still gets its own checks and commit.
 
+### Benchmark
+
+One large feature, built with 0.5.0 in one session (its first 225 steps), then replayed with the 0.6.0 rules:
+
+| | 0.5.0, as recorded | 0.6.0, replayed | Change |
+|---|---|---|---|
+| Tokens read, main session | 105.5M | 63.6M | **−40%** |
+| Tokens read, whole run with agents | 130.2M | 88.3M | **−32%** |
+| Largest context | 846k | 526k | **−38%** |
+
+**This is an estimate from one recorded run, not a live comparison.** Nearly all of it comes from starting fresh sessions when Astrolabe suggests it. Small issues save less, and because most of these tokens are cached and billed at a lower rate, cost falls by less than the token count. [How it was measured, and how to run it on your own sessions](../../benchmarks).
+
 It also helps to turn off connectors and plugins you don't need while coding.
 
 ## Configure

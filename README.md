@@ -40,7 +40,10 @@ claude plugin update astrolabe@diffward
 claude plugin validate .
 claude plugin validate plugins/astrolabe
 bash tests/sync.test.sh
+bash tests/replay.test.sh
 ```
+
+Token benchmarks are in [`benchmarks`](benchmarks).
 
 The tests use a simulated GitHub, so they need no account and change nothing.
 
