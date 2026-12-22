@@ -1,0 +1,177 @@
+<div align="center">
+
+# 🧭 Astrolabe
+
+**From GitHub issue to pull request, with you in control.**
+
+[![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fahmedelraei%2Fdiffward-plugins%2Fmain%2Fplugins%2Fastrolabe%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=blue)](.claude-plugin/plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
+
+[Quick start](#quick-start) · [How it works](#how-it-works) · [Commands](#commands) · [Review](#review-a-teammates-work) · [Configure](#configure)
+
+</div>
+
+Give Astrolabe an idea, a bug or an issue number. It writes the spec, designs the solution, plans the work, builds it task by task, checks it and opens the pull request.
+
+- **GitHub is the source of truth.** The spec, design, plan and progress live in the issue, so anyone can follow along and you can resume at any time.
+- **You approve the key steps.** It asks its questions first, then shows full drafts and diagrams.
+- **Bugs are proven fixed.** A test must fail before the fix and pass after it.
+- **Any stack.** It follows your repository's own conventions and commands.
+
+## Quick start
+
+You need [`git`](https://git-scm.com), [`jq`](https://jqlang.org) and the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`.
+
+**1. Install**
+
+```bash
+claude plugin marketplace add ahmedelraei/diffward-plugins
+claude plugin install astrolabe@diffward
+```
+
+**2. Set up your repository, once.** Start Claude Code in a repository hosted on GitHub and run:
+
+```
+/astrolabe:init
+```
+
+**3. Start from an idea or an existing issue**
+
+```
+/astrolabe:flow "Let users export their orders as CSV"
+/astrolabe:flow 42
+```
+
+It stops when it needs you. To continue later, run `flow` again with the issue number.
+
+## How it works
+
+The stages depend on the type of issue, which comes from its labels or title. By default, it waits for your approval at the highlighted ones:
+
+```mermaid
+flowchart TB
+  subgraph feat["Feature, refactor, performance"]
+    direction LR
+    f1[Spec]:::gate --> f2[Explore] --> f3[Design]:::gate --> f4[Plan]:::gate --> f5[Implement] --> f6[Verify] --> f7[Ship]:::gate
+  end
+  subgraph fix["Bug"]
+    direction LR
+    b1[Bug report] --> b2[Root cause]:::gate --> b3[Plan] --> b4[Implement] --> b5[Verify] --> b6[Ship]:::gate
+  end
+  subgraph light["Chore, docs"]
+    direction LR
+    c1[Plan] --> c2[Implement] --> c3[Verify] --> c4[Ship]:::gate
+  end
+  feat ~~~ fix ~~~ light
+  classDef gate fill:#2563eb,stroke:#1d4ed8,color:#ffffff
+  classDef track fill:none,stroke:#8b949e
+  class feat,fix,light track
+```
+
+- **Large features** can be split into linked sub-issues. Each gets its own branch and pull request, and `flow` works through them in order.
+- **It always asks** before it creates an issue.
+- **It never** merges, force-pushes, or commits to your base branch.
+
+## Commands
+
+`flow` runs the stages for you. You can also run any of them on its own.
+
+| Command | What it does |
+|---|---|
+| **Start** | |
+| `/astrolabe:init` | Sets up the repository: base branch, checks, labels |
+| `/astrolabe:flow` | Runs every stage in order, and resumes where it stopped |
+| `/astrolabe:issue` | Picks up an issue, or drafts a new one |
+| **Think** | |
+| `/astrolabe:spec` | Asks about behaviour and writes the spec or bug report |
+| `/astrolabe:explore` | Maps what a change affects, or finds a bug's root cause |
+| `/astrolabe:design` | Asks the technical questions and shows the architecture and diagrams |
+| `/astrolabe:plan` | Breaks the work into commit-sized tasks |
+| `/astrolabe:split` | Splits a large feature into sub-issues |
+| **Build** | |
+| `/astrolabe:implement` | Builds the plan, one commit per task |
+| `/astrolabe:verify` | Runs the checks and reviews the diff against the spec |
+| `/astrolabe:ship` | Pushes the branch and opens the pull request |
+| **Review** | |
+| `/astrolabe:review` | Reviews anyone's pull request or branch against its issue |
+
+<details>
+<summary><b>Options for <code>flow</code></b></summary>
+
+| Option | Effect |
+|---|---|
+| `--until <stage>` | Stop after a stage, e.g. `--until plan` |
+| `--from <stage>` | Redo a stage, then continue |
+| `--type <type>` | Set the type: `feat`, `fix`, `refactor`, `perf`, `chore` or `docs` |
+| `--skip-explore` | Skip the impact analysis for a feature |
+| `--draft` | Open the pull request as a draft |
+| `--all` | Keep going through every sub-issue that is ready |
+
+</details>
+
+## Review a teammate's work
+
+```
+/astrolabe:review 42
+```
+
+Give it an issue or a pull request number. It checks the work against every requirement and the approved design, and shows you what is done, missing, wrong or extra.
+
+- Your own branch is not touched: it works in a separate copy.
+- The author's code is not run unless you add `--run`.
+- Nothing is posted on the pull request unless you say so.
+- The issue doesn't have to be written with Astrolabe.
+
+## Configure
+
+`init` writes `.diffward/astrolabe.json`. Include only what you want to change.
+
+| Setting | Default | What it controls |
+|---|---|---|
+| `baseBranch` | `main` | The branch that work starts from and pull requests target |
+| `branch` | `{type}/{issue}-{slug}` | How branches are named |
+| `checks` | none | Your `lint`, `typecheck` and `test` commands |
+| `types.gates` | see below | Where it stops for approval |
+| `design` | on, with approval | The design stage: `enabled`, `approve` |
+| `split` | on, 8 tasks | Splitting large features: `enabled`, `maxTasks` |
+| `agents` | see below | The model each agent uses |
+| `storage` | `github` | `local` or `both` also save the spec, design and plan as files in your repository |
+
+<details>
+<summary><b>Example: approvals and models</b></summary>
+
+These are the defaults:
+
+```json
+{
+  "types": {
+    "gates": {
+      "feat": ["after-spec", "after-plan", "before-pr"],
+      "fix": ["after-root-cause", "before-pr"],
+      "light": ["before-pr"]
+    }
+  },
+  "agents": {
+    "explorer": { "impact": "sonnet", "rootCause": "inherit" },
+    "implementer": "inherit",
+    "reviewer": "inherit"
+  }
+}
+```
+
+`light` covers chores and docs. A model is `inherit` (your session's model), `haiku`, `sonnet`, `opus` or `fable`.
+
+</details>
+
+All settings are in [`astrolabe.default.json`](templates/astrolabe.default.json).
+
+## What it writes
+
+| Where | What |
+|---|---|
+| **GitHub** | Issues, marked sections in the issue body, comments, `astrolabe:*` labels, branches, pull requests, and reviews when you ask for them. It never changes text that people wrote in an issue. |
+| **`.diffward/astrolabe.json`** | Your settings. Commit this file to share them with your team. |
+| **`.diffward/astrolabe/`** | A working copy of the issues. Git ignores it. |
+
+## License
+
+[MIT](../../LICENSE)
