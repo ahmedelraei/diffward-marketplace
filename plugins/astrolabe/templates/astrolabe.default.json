@@ -1,0 +1,70 @@
+{
+  "storage": "github",
+  "baseBranch": "main",
+  "paths": {
+    "specs": "docs/specs",
+    "plans": "docs/plans",
+    "adr": "docs/adr",
+    "designs": "docs/designs"
+  },
+  "branch": "{type}/{issue}-{slug}",
+  "commits": "conventional",
+  "checks": {
+    "lint": null,
+    "typecheck": null,
+    "test": null
+  },
+  "labels": true,
+  "types": {
+    "labelMap": {
+      "bug": "fix",
+      "enhancement": "feat",
+      "feature": "feat",
+      "refactor": "refactor",
+      "performance": "perf",
+      "documentation": "docs",
+      "chore": "chore"
+    },
+    "tracks": {
+      "feat": "feat",
+      "refactor": "feat",
+      "perf": "feat",
+      "fix": "fix",
+      "chore": "light",
+      "docs": "light"
+    },
+    "gates": {
+      "feat": [
+        "after-spec",
+        "after-plan",
+        "before-pr"
+      ],
+      "fix": [
+        "after-root-cause",
+        "before-pr"
+      ],
+      "light": [
+        "before-pr"
+      ]
+    },
+    "requireReproTest": {
+      "fix": true
+    }
+  },
+  "agents": {
+    "explorer": {
+      "impact": "sonnet",
+      "rootCause": "inherit"
+    },
+    "implementer": "inherit",
+    "reviewer": "inherit"
+  },
+  "split": {
+    "enabled": true,
+    "maxTasks": 8
+  },
+  "design": {
+    "enabled": true,
+    "approve": true
+  }
+}
