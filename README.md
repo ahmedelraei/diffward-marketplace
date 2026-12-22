@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.svg" alt="Diffward logo" width="160">
+
 # Diffward
 
 **Plugins for [Claude Code](https://code.claude.com/docs) that take work from idea to pull request.**

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="Diffward">
+<rect width="1024" height="1024" rx="220" fill="#17323A"/>
+<defs><clipPath id="t"><rect width="1024" height="1024" rx="220"/></clipPath></defs><g clip-path="url(#t)">
+<path d="M0 827.0H300A292.0 292.0 0 0 0 592.0 535A118.0 118.0 0 0 1 710 417.0H700" fill="none" stroke="#B93F2B" stroke-width="59"/>
+<path d="M0 769.0H300A234.0 234.0 0 0 0 534.0 535A176.0 176.0 0 0 1 710 359.0H700" fill="none" stroke="#E2762F" stroke-width="59"/>
+<path d="M0 711.0H300A176.0 176.0 0 0 0 476.0 535A234.0 234.0 0 0 1 710 301.0H700" fill="none" stroke="#EDB13C" stroke-width="59"/>
+<path d="M0 653.0H300A118.0 118.0 0 0 0 418.0 535A292.0 292.0 0 0 1 710 243.0H700" fill="none" stroke="#F6E7C6" stroke-width="59"/>
+<circle cx="752" cy="330" r="150" fill="#17323A"/><circle cx="752" cy="330" r="122" fill="#2F7F7B"/>
+<rect x="687.0" y="311.0" width="130" height="38" rx="10" fill="#F6E7C6"/>
+<rect x="733.0" y="265.0" width="38" height="130" rx="10" fill="#F6E7C6"/>
+</g>
+</svg>
