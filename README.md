@@ -1,4 +1,4 @@
-# Diffward marketplace
+# Diffward plugins
 
 Plugins for [Claude Code](https://code.claude.com/docs) by Diffward.
 
@@ -20,7 +20,7 @@ Give Astrolabe an idea, a bug or an issue number. It writes the spec, designs th
 You need [`git`](https://git-scm.com), [`jq`](https://jqlang.org) and the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`.
 
 ```bash
-claude plugin marketplace add ahmedelraei/diffward-marketplace
+claude plugin marketplace add ahmedelraei/diffward-plugins
 claude plugin install astrolabe@diffward
 ```
 
