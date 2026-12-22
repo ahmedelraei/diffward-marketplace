@@ -89,7 +89,7 @@ Options for `flow`:
 
 ### Configure
 
-`init` writes `.claude/astrolabe.json`. Include only what you want to change. These are the main settings, with their defaults:
+`init` writes `.diffward/astrolabe.json`. Include only what you want to change. These are the main settings, with their defaults:
 
 ```json
 {
@@ -123,7 +123,7 @@ All settings are in [`astrolabe.default.json`](plugins/astrolabe/templates/astro
 ### What it writes
 
 - **On GitHub:** issues, marked sections in the issue body, comments, `astrolabe:*` labels, branches and pull requests. It never changes text that people wrote in an issue.
-- **In your repository:** `.claude/astrolabe.json`, and a working copy in `.astrolabe/`, which is gitignored.
+- **In your repository:** everything goes in `.diffward/`. The settings are in `astrolabe.json`, which you commit to share them with your team. The working copy is in `astrolabe/`, which git ignores.
 
 ## Development
 

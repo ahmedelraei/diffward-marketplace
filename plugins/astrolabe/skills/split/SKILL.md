@@ -30,7 +30,7 @@ The main issue keeps the overall spec and the list of sub-issues. All code is wr
 - If the feature does not divide into slices that stand on their own, say so and recommend one plan instead. Do not split for the sake of it.
 
 ## 3. Draft
-For each sub-issue write a body file in `.astrolabe/N/`:
+For each sub-issue write a body file in `.diffward/astrolabe/N/`:
 
 ```
 Part of #N.

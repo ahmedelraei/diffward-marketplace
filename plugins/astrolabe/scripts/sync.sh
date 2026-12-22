@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GitHub is the source of truth; .astrolabe/<issue>/ is a disposable cache.
+# GitHub is the source of truth; .diffward/astrolabe/<issue>/ is a disposable cache.
 # Every write goes to GitHub first, then the cache is refreshed from it.
 # Kept bash 3.2 compatible for stock macOS.
 set -euo pipefail
@@ -19,9 +19,22 @@ gh_repo_args() {
   if [ -n "${ASTROLABE_REPO:-}" ]; then echo "-R $ASTROLABE_REPO"; fi
 }
 
+# Holds its own .gitignore, so the repository's never needs changing.
+work_dir() {
+  local r w
+  r="$(root)"; w="$r/.diffward/astrolabe"
+  if [ ! -d "$w" ] && [ -d "$r/.astrolabe" ]; then # location before 0.4.0
+    mkdir -p "$r/.diffward"
+    mv "$r/.astrolabe" "$w"
+  fi
+  mkdir -p "$w"
+  [ -f "$w/.gitignore" ] || echo '*' > "$w/.gitignore"
+  echo "$w"
+}
+
 issue_dir() {
   local d
-  d="$(root)/.astrolabe/$1"
+  d="$(work_dir)/$1"
   mkdir -p "$d"
   echo "$d"
 }
@@ -129,7 +142,11 @@ pull() {
     --json number,title,body,labels,state,updatedAt,url > "$d/issue.json.tmp" || {
     rm -f "$d/issue.json.tmp"
     # Wrong repo or issue number: leave no empty folders behind.
-    rmdir "$d" "$(dirname "$d")" 2>/dev/null || true
+    rmdir "$d" 2>/dev/null || true
+    d="$(dirname "$d")"
+    if [ "$(ls -A "$d")" = .gitignore ]; then
+      rm "$d/.gitignore"; rmdir "$d"; rmdir "$(dirname "$d")" 2>/dev/null || true
+    fi
     return 1
   }
   mv "$d/issue.json.tmp" "$d/issue.json"
@@ -215,13 +232,13 @@ parent_of() {
 # errexit is off inside $(...), so failures are returned by hand: a sub-issue that could
 # not be fetched must never look ready.
 children() {
-  local n="$1" d r c st
+  local n="$1" d w c st
   pull "$n" || return 1
-  d="$(issue_dir "$n")"; r="$(root)"
+  d="$(issue_dir "$n")"; w="$(work_dir)"
   section_get "$d/body.md" split > "$d/split.md"
   : > "$d/children.jsonl"
   for c in $(sed -nE 's/^[[:space:]]*([0-9]+\.|[-*])[[:space:]]+#([0-9]+).*$/\2/p' "$d/split.md"); do
-    st="$r/.astrolabe/$c/state.json"
+    st="$w/$c/state.json"
     [ -f "$st" ] || st=/dev/null
     # shellcheck disable=SC2046
     gh issue view "$c" $(gh_repo_args) --json number,title,state,labels \
@@ -259,11 +276,12 @@ sub_link() {
 
 plugin_dir() { cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd; }
 
-# Project .claude/astrolabe.json is deep-merged over the plugin defaults; arrays replace.
+# Project .diffward/astrolabe.json is deep-merged over the plugin defaults; arrays replace.
 config() {
   local defaults project
   defaults="$(plugin_dir)/templates/astrolabe.default.json"
-  project="$(root)/.claude/astrolabe.json"
+  project="$(root)/.diffward/astrolabe.json"
+  [ -f "$project" ] || project="$(root)/.claude/astrolabe.json" # location before 0.4.0
   if [ -f "$project" ]; then
     jq -s '.[0] * .[1]' "$defaults" "$project" | jq -r "${1:-.}"
   else
@@ -412,7 +430,7 @@ usage() {
   cat <<'EOF'
 usage: sync.sh <command> [args]
 
-  pull <issue> [--force]              refresh .astrolabe/<issue>/ if the issue changed
+  pull <issue> [--force]              refresh .diffward/astrolabe/<issue>/ if the issue changed
   show <issue> body|spec|plan         print cached content (pulls first)
   set-section <issue> <name> <file>   replace an astrolabe:<name> section in the issue body
   tick <issue> <task-id>              mark a plan task (e.g. T2) done on GitHub
@@ -429,7 +447,7 @@ usage: sync.sh <command> [args]
   state <issue> get <key>
   state <issue> set <key> <json>
   dir <issue>                         print the cache directory
-  config [jq-filter]                  effective config (defaults + .claude/astrolabe.json)
+  config [jq-filter]                  effective config (defaults + .diffward/astrolabe.json)
   detect-type <issue>                 feat|fix|... from labels or title; empty if unknown
   track <type>                        feat|fix|light
   slug <text>                         branch-safe slug

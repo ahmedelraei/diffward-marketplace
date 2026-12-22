@@ -35,7 +35,7 @@ Never pick an answer silently, and never show a draft for approval that lists a 
   - Severity: `critical` (data loss, security, outage), `high` (main flow broken, no workaround), `medium` (workaround exists), `low` (cosmetic).
 
 ## 3. Write
-1. Check that section 2 left nothing open. Then fill `$PLUGIN/templates/<track>/spec.md` into a temp file in `.astrolabe/N/`. Delete template lines that do not apply.
+1. Check that section 2 left nothing open. Then fill `$PLUGIN/templates/<track>/spec.md` into a temp file in `.diffward/astrolabe/N/`. Delete template lines that do not apply.
 2. If a spec already exists, show what changes. If a plan exists too, warn that the plan may now be stale and suggest re-running `/astrolabe:plan N` afterwards. If the issue is split (`sync children N`), name the open sub-issues whose specs the change affects.
 3. Gate `after-spec`: when it is configured for this track (by default only the feat track has it), write the full spec in the chat and wait for a yes (conventions: Asking for approval). Otherwise publish straight away.
 4. `sync set-section N spec <file>`.

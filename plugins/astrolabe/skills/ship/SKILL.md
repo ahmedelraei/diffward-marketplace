@@ -11,7 +11,6 @@ Read `../../references/conventions.md` (relative to this skill's directory) firs
 ## 1. Load
 1. `sync pull N`, then resolve the type and track. Read `spec.md`, `plan.md` and `state.json`.
 2. Get the base branch from `sync config .baseBranch`, the branch name from the config pattern, and the current branch from `git branch --show-current`.
-3. If `git check-ignore -q .astrolabe` fails, stop and offer to add `.astrolabe/` to `.gitignore`.
 
 ## 2. Get the work onto the issue branch
 - **On the issue branch** (`state.branch` or the name the pattern gives): continue.

@@ -37,21 +37,21 @@ export ASTROLABE_ROOT="$T"
 "$S" state 7 set track '"fix"'
 "$S" state 7 set done '["T1"]'
 check "state get" "$("$S" state 7 get track)" "fix"
-check "cache dir" "$("$S" dir 7)" "$T/.astrolabe/7"
+check "cache dir" "$("$S" dir 7)" "$T/.diffward/astrolabe/7"
 
-mkdir -p "$T/.astrolabe/8" "$T/.astrolabe/9" "$T/.astrolabe/10" "$T/.claude"
-echo '{"title":"Login breaks on Safari","labels":[{"name":"Bug"}],"updatedAt":"x","body":""}' > "$T/.astrolabe/8/issue.json"
-echo '{"title":"fix(auth): token not refreshed","labels":[],"updatedAt":"x","body":""}' > "$T/.astrolabe/9/issue.json"
-echo '{"title":"Add CSV export","labels":[],"updatedAt":"x","body":""}' > "$T/.astrolabe/10/issue.json"
+mkdir -p "$T/.diffward/astrolabe/8" "$T/.diffward/astrolabe/9" "$T/.diffward/astrolabe/10"
+echo '{"title":"Login breaks on Safari","labels":[{"name":"Bug"}],"updatedAt":"x","body":""}' > "$T/.diffward/astrolabe/8/issue.json"
+echo '{"title":"fix(auth): token not refreshed","labels":[],"updatedAt":"x","body":""}' > "$T/.diffward/astrolabe/9/issue.json"
+echo '{"title":"Add CSV export","labels":[],"updatedAt":"x","body":""}' > "$T/.diffward/astrolabe/10/issue.json"
 check "type from label" "$("$S" detect-type 8)" "fix"
 check "type from title prefix" "$("$S" detect-type 9)" "fix"
 check "type unknown is empty" "$("$S" detect-type 10)" ""
 check "track of refactor" "$("$S" track refactor)" "feat"
 check "track of docs" "$("$S" track docs)" "light"
-echo '{"baseBranch":"develop","types":{"labelMap":{"defect":"fix"}}}' > "$T/.claude/astrolabe.json"
+echo '{"baseBranch":"develop","types":{"labelMap":{"defect":"fix"}}}' > "$T/.diffward/astrolabe.json"
 check "config override" "$("$S" config .baseBranch)" "develop"
 check "config deep merge keeps defaults" "$("$S" config .types.labelMap.bug)" "fix"
-echo '{"title":"Crash","labels":[{"name":"defect"}],"updatedAt":"x","body":""}' > "$T/.astrolabe/10/issue.json"
+echo '{"title":"Crash","labels":[{"name":"defect"}],"updatedAt":"x","body":""}' > "$T/.diffward/astrolabe/10/issue.json"
 check "project labelMap used" "$("$S" detect-type 10)" "fix"
 check "slug" "$("$S" slug 'fix(auth): Token NOT refreshed on Safari!!')" "token-not-refreshed-on-safari"
 check "slug truncates" "$("$S" slug 'Add a very long feature title that keeps going and going')" "add-a-very-long-feature-title-that-keeps"
@@ -81,19 +81,19 @@ check "next: ship no pr" "$(nx '{"track":"light","pr":false}')" "ship"
 check "next: light skips spec" "$(nx '{"track":"light","spec":false,"plan":false}')" "plan"
 check "next: done" "$(nx '{"track":"feat"}')" "done"
 
-rm -f "$T/.claude/astrolabe.json"
+rm -f "$T/.diffward/astrolabe.json"
 check "model: impact default" "$("$S" agent-model explorer impact)" "sonnet"
 check "model: root cause inherits" "$("$S" agent-model explorer rootCause)" ""
 check "model: reviewer inherits" "$("$S" agent-model reviewer)" ""
-echo '{"agents":{"reviewer":"opus","explorer":{"default":"haiku"}}}' > "$T/.claude/astrolabe.json"
+echo '{"agents":{"reviewer":"opus","explorer":{"default":"haiku"}}}' > "$T/.diffward/astrolabe.json"
 check "model: override string" "$("$S" agent-model reviewer)" "opus"
 check "model: mode falls back to default" "$("$S" agent-model explorer other)" "haiku"
-echo '{"agents":{"reviewer":"gpt-9"}}' > "$T/.claude/astrolabe.json"
+echo '{"agents":{"reviewer":"gpt-9"}}' > "$T/.diffward/astrolabe.json"
 if "$S" agent-model reviewer >/dev/null 2>&1; then check "model: rejects unknown" yes no; else echo "ok   model: rejects unknown"; fi
-rm -f "$T/.claude/astrolabe.json"
+rm -f "$T/.diffward/astrolabe.json"
 
 # facts collection with a stub gh and a real git repo
-mkdir -p "$T/bin" "$T/repo/.astrolabe/5"
+mkdir -p "$T/bin" "$T/repo/.diffward/astrolabe/5"
 cat > "$T/bin/gh" <<'GH'
 #!/usr/bin/env bash
 case "$*" in
@@ -103,11 +103,11 @@ esac
 GH
 chmod +x "$T/bin/gh"
 ( cd "$T/repo" && git init -q && git -c user.email=t@t -c user.name=t commit -q --allow-empty -m init )
-echo '{"title":"t","labels":[],"updatedAt":"x","body":""}' > "$T/repo/.astrolabe/5/issue.json"
-printf 'goal\n' > "$T/repo/.astrolabe/5/spec.md"
-: > "$T/repo/.astrolabe/5/body.md"
-printf -- '- [ ] T1 — a\n' > "$T/repo/.astrolabe/5/plan.md"
-echo '{"track":"feat"}' > "$T/repo/.astrolabe/5/state.json"
+echo '{"title":"t","labels":[],"updatedAt":"x","body":""}' > "$T/repo/.diffward/astrolabe/5/issue.json"
+printf 'goal\n' > "$T/repo/.diffward/astrolabe/5/spec.md"
+: > "$T/repo/.diffward/astrolabe/5/body.md"
+printf -- '- [ ] T1 — a\n' > "$T/repo/.diffward/astrolabe/5/plan.md"
+echo '{"track":"feat"}' > "$T/repo/.diffward/astrolabe/5/state.json"
 out="$(cd "$T/repo" && ASTROLABE_ROOT="$T/repo" PATH="$T/bin:$PATH" "$S" next 5)"
 check "next: facts says explore" "$(echo "$out" | jq -r .next)" "explore"
 check "facts: open tasks" "$(echo "$out" | jq -r .facts.openTasks)" "1"
@@ -202,6 +202,19 @@ check "failed pull leaves nothing behind" "$(ls -A "$T/repo3")" ""
 s2 state 2 set branch '"feat/2"'
 s2 state 2 set verified "\"$(git -C "$T/repo2" rev-parse feat/2)\""
 check "facts: verified uses issue branch" "$(s2 next 2 | jq -r .facts.verified)" "true"
+
+# working copy location
+check "working copy is invisible to git" "$(git -C "$T/repo2" status --porcelain)" ""
+OLD="$T/old"; mkdir -p "$OLD/.astrolabe/66" "$OLD/.claude"; git -C "$OLD" init -q
+echo '{"stage":"spec"}' > "$OLD/.astrolabe/66/state.json"
+echo '{"baseBranch":"develop"}' > "$OLD/.claude/astrolabe.json"
+so() { ASTROLABE_ROOT="$OLD" "$S" "$@"; }
+check "old progress is carried over" "$(so state 66 get stage)" "spec"
+check "old folder is gone" "$(ls -d "$OLD/.astrolabe" 2>/dev/null)" ""
+check "old config still read" "$(so config .baseBranch)" "develop"
+echo '{"baseBranch":"main"}' > "$OLD/.diffward/astrolabe.json"
+check "new config wins" "$(so config .baseBranch)" "main"
+check "only the config shows in git" "$(git -C "$OLD" status --porcelain -uall | grep diffward)" "?? .diffward/astrolabe.json"
 
 P="$(cd "$(dirname "$0")/.." && pwd)/plugins/astrolabe"
 check "no description is cut off by a YAML comment" \

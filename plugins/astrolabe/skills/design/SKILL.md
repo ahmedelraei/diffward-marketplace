@@ -39,7 +39,7 @@ Then ask, following "Settle open questions" in the conventions:
 - If an answer changes the scope or an acceptance criterion, update the spec first (`/astrolabe:spec N`).
 
 ## 3. Draft the design
-Fill `$PLUGIN/templates/feat/design.md` into a file in `.astrolabe/N/`. Match its size to the change: a small one is a few lines with one diagram, or none when nothing structural changes. Delete sections that do not apply.
+Fill `$PLUGIN/templates/feat/design.md` into a file in `.diffward/astrolabe/N/`. Match its size to the change: a small one is a few lines with one diagram, or none when nothing structural changes. Delete sections that do not apply.
 
 **Pick only the diagrams that explain something:**
 

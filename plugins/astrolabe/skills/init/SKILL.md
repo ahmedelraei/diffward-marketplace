@@ -1,6 +1,6 @@
 ---
 name: init
-description: Set up Astrolabe in the current repository. Checks git, gh and jq, detects the base branch and the lint/typecheck/test commands, writes .claude/astrolabe.json, gitignores .astrolabe/ and creates the stage labels. Use when the user asks to set up or configure Astrolabe, or when another Astrolabe skill finds no .claude/astrolabe.json.
+description: Set up Astrolabe in the current repository. Checks git, gh and jq, detects the base branch and the lint/typecheck/test commands, writes .diffward/astrolabe.json, and creates the stage labels. Use when the user asks to set up or configure Astrolabe, or when another Astrolabe skill finds no .diffward/astrolabe.json.
 argument-hint: "[--force]"
 ---
 
@@ -12,7 +12,7 @@ Read `../../references/conventions.md` (relative to this skill's directory) firs
 - `git rev-parse --show-toplevel` succeeds. Otherwise stop: Astrolabe works inside a git repository.
 - `gh auth status` succeeds and `gh repo view --json nameWithOwner` resolves a GitHub repo. Otherwise tell the user to run `gh auth login`, or to add a GitHub remote, and stop.
 - `jq --version` succeeds.
-- If `.claude/astrolabe.json` exists and `--force` was not passed, show the effective config (`sync config`) and ask what to change instead of rewriting it.
+- If `.diffward/astrolabe.json` (or the older `.claude/astrolabe.json`) exists and `--force` was not passed, show the effective config (`sync config`) and ask what to change instead of rewriting it.
 
 ## 2. Detect
 - **Base branch:** `gh repo view --json defaultBranchRef -q .defaultBranchRef.name`.
@@ -25,7 +25,7 @@ Read `../../references/conventions.md` (relative to this skill's directory) firs
 - **Type labels:** `gh label list --json name -q '.[].name'`. Map existing labels to types where the meaning is clear (e.g. `defect` → `fix`, `type: feature` → `feat`) and add them to `types.labelMap`.
 
 ## 3. Confirm
-Show the proposed `.claude/astrolabe.json`. Only include keys that differ from the plugin defaults (`sync config` without a project file prints the defaults), plus `checks` and `baseBranch`. Ask about:
+Show the proposed `.diffward/astrolabe.json`. Only include keys that differ from the plugin defaults (`sync config` without a project file prints the defaults), plus `checks` and `baseBranch`. Ask about:
 - `storage`: `github` (default), `local` or `both`, and `paths` if the user picks local or both.
 - `branch` pattern and `commits` style if they want something other than `{type}/{issue}-{slug}` with Conventional Commits.
 - Gates per track if they want fewer or more stops.
@@ -35,8 +35,8 @@ Show the proposed `.claude/astrolabe.json`. Only include keys that differ from t
 
 ## 4. Write
 After the user confirms:
-1. Write `.claude/astrolabe.json`.
-2. Add `.astrolabe/` to `.gitignore` if `git check-ignore -q .astrolabe` fails.
+1. Write `.diffward/astrolabe.json`.
+2. If the older `.claude/astrolabe.json` exists, carry its settings over and remove it, and tell the user. Also remove an `.astrolabe/` line from `.gitignore` if there is one: the working copy in `.diffward/astrolabe/` ignores itself.
 3. If `labels` is true, ask before creating labels in the repo, then run `sync ensure-labels`.
 4. Run any configured check once, briefly, to confirm the command exists (stop at the first one that fails to start; a failing test suite is fine, a "command not found" is not).
 

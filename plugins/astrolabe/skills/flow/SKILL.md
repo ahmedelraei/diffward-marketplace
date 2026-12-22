@@ -13,7 +13,7 @@ Read `../../references/conventions.md` (relative to this skill's directory) firs
 ## 1. Start
 - With free text instead of an issue number, run `/astrolabe:issue "<text>"` first. It drafts the issue and asks before creating it. Continue with the new number.
 - With `--type`, pass it on to the first stage that resolves the type.
-- If `.claude/astrolabe.json` is missing, suggest `/astrolabe:init` once, then go on with the defaults.
+- If `.diffward/astrolabe.json` is missing, suggest `/astrolabe:init` once, then go on with the defaults.
 
 ## 2. Decide the next stage
 Run `sync next N [true|false]`, passing `true` when `--skip-explore` was given. It prints `{next, facts}`. Its decision is final unless the user asked for something else:

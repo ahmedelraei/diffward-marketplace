@@ -16,10 +16,9 @@ Read `../../references/conventions.md` (relative to this skill's directory) firs
 5. Arguments: `--task T<n>` runs only that task. `--step` pauses for the user after each task. By default all open tasks run in order.
 
 ## 2. Branch
-1. If `git check-ignore -q .astrolabe` fails, stop and offer to gitignore it.
-2. If `git status --porcelain` is not clean, show the changes and ask: keep them and continue, or stop. Never stash or discard them yourself.
-3. If `state.branch` exists locally, switch to it. Otherwise run `git fetch origin <base>` and `git switch -c <branch> origin/<base>`, with the name from the config pattern. Save it in state.
-4. `sync stage N in-progress` (when labels are on) and `sync state N set stage '"in-progress"'`.
+1. If `git status --porcelain` is not clean, show the changes and ask: keep them and continue, or stop. Never stash or discard them yourself.
+2. If `state.branch` exists locally, switch to it. Otherwise run `git fetch origin <base>` and `git switch -c <branch> origin/<base>`, with the name from the config pattern. Save it in state.
+3. `sync stage N in-progress` (when labels are on) and `sync state N set stage '"in-progress"'`.
 
 ## 3. Resume check
 For each open task, look for a commit on the branch whose message has the trailer `Astrolabe-Task: T<n>` (`git log origin/<base>..HEAD --grep "Astrolabe-Task: T<n>$"`). If one exists, the task was committed but not ticked: run `sync tick N T<n>` and skip it.
@@ -32,7 +31,7 @@ For each open task, in plan order:
    - the approved design (`sync design N`), when there is one, as binding;
    - the spec (feat) or the bug report plus `state.rootCause` (fix);
    - one line per finished task, saying what it did, so the agent knows what is already in place;
-   - the `.astrolabe/N/` scratch path, which it must not write to.
+   - the `.diffward/astrolabe/N/` scratch path, which it must not write to.
 2. **Read its report.** If it says **Blocked**, stop the loop and bring the decision to the user. If the design does not work in practice, show the user why and what would change, and get the new design approved (`/astrolabe:design N`) before going on. If the plan itself is wrong, suggest re-running `/astrolabe:plan N`.
 3. **Fix-track proof:**
    - T1 (repro test): run the new test. It must **fail**, and fail on the bug's behaviour: an assertion matching the bug report, not a compile, import or setup error. Save the commit sha after committing with `sync state N set reproTest '{"cmd":"<test command>","failedAt":"<sha>"}'`.
