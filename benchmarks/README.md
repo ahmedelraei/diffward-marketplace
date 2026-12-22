@@ -37,3 +37,29 @@ With no changes applied, the replay gives back the recorded numbers exactly.
 - Sharing an agent between tasks and keeping code out of the main session are not counted, because their effect depends on what Claude does.
 - Tokens are not cost. Cached tokens are billed at a lower rate, so cost falls by less.
 - It does not measure the quality of the work.
+
+## Compared with other frameworks
+
+Tokens per line, from sessions the maintainer had already recorded in Claude Code:
+
+| Work | Lines of code and tests | Tokens per line |
+|---|---|---|
+| Superpowers, feature 1 | 10,793 | 33,000 |
+| Superpowers, feature 2 | 3,811 | 47,000 |
+| Superpowers, feature 3 | 16,448 | 18,000 |
+| **Superpowers, all three** | 31,052 | **27,000** |
+| **Astrolabe 0.5.0, one feature** | 6,942 | **21,000** |
+| **Astrolabe 0.6.0, estimate** | | **15,000** |
+
+- **Tokens** are everything the sessions and their agents read and wrote, cached tokens included.
+- **Lines** are the lines added and removed in code and test files, in commits the maintainer made during those sessions. Docs, lockfiles, data and other people's commits are left out.
+- **The 0.6.0 row** takes the 0.5.0 feature and lowers the cached tokens by the 32% from the replay. It has not been measured.
+
+Read it with care:
+
+- The projects, features and Claude models differ, and four features are a small sample.
+- Astrolabe used more tokens per line than Superpowers feature 3.
+- The Superpowers sessions are from September to November 2026, so they used earlier versions than the current one. Feature 2 used only its brainstorming skill, and feature 3 followed a Superpowers plan without clearly running its skills.
+- The Astrolabe number includes planning for sub-issues that were not built yet.
+- More lines are not better work, and quality was not measured.
+- The sessions are private, so others cannot check these numbers. If you have a controlled comparison, please open an issue.

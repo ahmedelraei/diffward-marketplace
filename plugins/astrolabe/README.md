@@ -144,6 +144,18 @@ One large feature, built with 0.5.0 in one session (its first 225 steps), then r
 
 **This is an estimate from one recorded run, not a live comparison.** Nearly all of it comes from starting fresh sessions when Astrolabe suggests it. Small issues save less, and because most of these tokens are cached and billed at a lower rate, cost falls by less than the token count. [How it was measured, and how to run it on your own sessions](../../benchmarks).
 
+### Compared with other frameworks
+
+Tokens used per line of committed code and tests, agents included. Lower is better:
+
+| Framework | Tokens per line |
+|---|---|
+| Superpowers | 27,000 |
+| Astrolabe 0.5.0 | **21,000** |
+| Astrolabe 0.6.0 | **15,000** (estimate) |
+
+**A rough guide, not a controlled test.** The first two come from the maintainer's own recorded sessions, on different projects and Claude models: one feature with Astrolabe and three with Superpowers, which ranged from 18,000 to 47,000. The 0.6.0 number applies the replay above. [Method and limits](../../benchmarks#compared-with-other-frameworks).
+
 It also helps to turn off connectors and plugins you don't need while coding.
 
 ## Configure
