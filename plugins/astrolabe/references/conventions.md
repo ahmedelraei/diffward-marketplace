@@ -14,14 +14,14 @@ Requires `git`, `gh` (authenticated) and `jq`. If one is missing, stop and tell 
 ## Source of truth
 
 - **GitHub is the source of truth.** The issue body holds the spec and plan between marker lines (`<!-- astrolabe:spec:start -->` … `<!-- astrolabe:spec:end -->`, same for `design`, `plan` and `split`). Never edit text outside these markers: it belongs to people.
-- Write only through `sync set-section`, `sync tick`, `sync comment`, `sync stage` and `sync sub-create`. They push to GitHub first and refresh the cache from it.
+- Write only through `sync set-section`, `sync tick`, `sync comment`, `sync stage`, `sync sub-create` and `sync pr-review`. They push to GitHub first and refresh the cache from it.
 - `.diffward/astrolabe/<issue>/` is a gitignored working copy: `issue.json`, `body.md`, `spec.md`, `plan.md`, `state.json`. Read from it freely; run `sync pull <issue>` at the start of every skill (it is a no-op when nothing changed). Never treat a cache file as newer than GitHub.
 - `state.json` holds Astrolabe's own progress: `type`, `track`, `stage`, `branch`, `rootCause`, `reproTest`, `verified` (the sha that passed verification, or null), `pr`. Use `sync state <issue> get|set`. Values passed to `set` are JSON (`'"fix"'`, `true`, `'["T1"]'`).
 - If config `storage` is `local` or `both`, also write the spec to `<paths.specs>/<issue>-<slug>.md` the design to `<paths.designs>/<issue>-<slug>.md` and the plan to `<paths.plans>/<issue>-<slug>.md`. With `local`, GitHub still gets the plan checklist so progress stays visible.
 
 ## Issue comments
 
-Astrolabe comments start with a marker line so skills can find the latest one of each kind: `<!-- astrolabe:explore -->` (impact analysis), `<!-- astrolabe:root-cause -->`, `<!-- astrolabe:verify -->`. When there are several of a kind, the newest one wins.
+Astrolabe comments start with a marker line so skills can find the latest one of each kind: `<!-- astrolabe:explore -->` (impact analysis), `<!-- astrolabe:root-cause -->`, `<!-- astrolabe:verify -->`, `<!-- astrolabe:review -->`. When there are several of a kind, the newest one wins.
 
 ## Agents
 
@@ -31,7 +31,7 @@ The plugin ships three agents. Their names are namespaced when the plugin is ins
 |---|---|---|
 | `astrolabe-explorer` | `astrolabe:astrolabe-explorer` | explore, plan (root cause) |
 | `astrolabe-implementer` | `astrolabe:astrolabe-implementer` | implement |
-| `astrolabe-reviewer` | `astrolabe:astrolabe-reviewer` | verify |
+| `astrolabe-reviewer` | `astrolabe:astrolabe-reviewer` | verify, review |
 
 **Models.** Before starting an agent, run `sync agent-model <agent> [mode]` and pass its output as the Agent tool's `model`. When it prints nothing, pass no model, so the agent inherits the session's. Config `agents` sets them:
 
@@ -91,7 +91,7 @@ The design is always approved by the user, whatever the gates say, unless `desig
 
 ## Asking for approval
 
-This applies to every gate, and to creating an issue or a PR.
+This applies to every gate, and to creating an issue or a PR, or posting a review.
 
 1. **Show the full text in the chat.** Write the whole draft (title, body, labels, target repo) as normal rendered Markdown in your reply. Do not shorten it, summarise it or only link to a file.
 2. **Ask at the end of that same message**, in one line, e.g. "Create this issue in `owner/repo`? Say yes, or tell me what to change." Then end your turn and wait.

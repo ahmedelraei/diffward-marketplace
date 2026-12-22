@@ -1,6 +1,6 @@
 {
   "name": "astrolabe",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "GitHub-issue-driven agent workflow: spec, explore, design, plan, implement, verify and ship features and fixes.",
   "author": {
     "name": "Diffward"

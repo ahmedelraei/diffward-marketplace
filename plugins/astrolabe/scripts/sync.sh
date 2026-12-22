@@ -122,6 +122,22 @@ children_from() {
           } ]'
 }
 
+# Pure: PRs (gh pr list JSON) that belong to an issue, open and strongest link first.
+prs_for() {
+  jq --argjson n "$1" '
+    [ .[]
+      | . as $p
+      | (if any(.closingIssuesReferences[]?; .number == $n) then "closes"
+         elif (.headRefName | test("(^|[^0-9])\($n)([^0-9]|$)")) then "branch"
+         elif ((.title + "\n" + (.body // "")) | test("#\($n)([^0-9]|$)")) then "mentions"
+         else empty end) as $link
+      | {number, title, url, author: .author.login, state, isDraft, base: .baseRefName,
+         branch: .headRefName, sha: .headRefOid, fork: .isCrossRepository, link: $link} ]
+    | sort_by([(if .state == "OPEN" then 0 else 1 end),
+               ({closes: 0, branch: 1, mentions: 2}[.link]), -.number])
+  ' "$2"
+}
+
 parent_in() {
   sed -nE 's/^[[:space:]]*<!-- astrolabe:parent #([0-9]+) -->.*$/\1/p' "$1" | head -1
 }
@@ -272,6 +288,50 @@ sub_link() {
   local id
   id="$(gh api "$(api_repo)/issues/$2" --jq .id)" || return 1
   gh api -X POST "$(api_repo)/issues/$1/sub_issues" -F "sub_issue_id=$id" >/dev/null
+}
+
+PR_FIELDS=number,title,body,url,author,state,isDraft,baseRefName,headRefName,headRefOid,isCrossRepository,closingIssuesReferences
+
+# Accepts an issue or a PR number, which share one sequence on GitHub.
+review_target() {
+  local n="$1" tmp
+  tmp="$(mktemp)"
+  # shellcheck disable=SC2046
+  if gh pr view "$n" $(gh_repo_args) --json "$PR_FIELDS" > "$tmp" 2>/dev/null; then
+    jq '{kind: "pr", issues: [.closingIssuesReferences[]?.number],
+         mentions: ([(.title + "\n" + (.body // "") + "\n" + .headRefName) | scan("(?:#|(?:^|[/_-]))([0-9]+)")[0] | tonumber] | unique),
+         pr: {number, title, url, author: .author.login, state, isDraft, base: .baseRefName,
+              branch: .headRefName, sha: .headRefOid, fork: .isCrossRepository}}' "$tmp"
+  else
+    # shellcheck disable=SC2046
+    gh pr list $(gh_repo_args) --state all --limit 300 --json "$PR_FIELDS" > "$tmp" \
+      || { rm -f "$tmp"; die "could not list pull requests"; }
+    jq -n --argjson n "$n" --argjson prs "$(prs_for "$n" "$tmp")" \
+      --arg refs "$(git ls-remote --heads origin 2>/dev/null | sed 's#.*refs/heads/##')" '
+      {kind: "issue", issue: $n, prs: $prs,
+       branches: ([$refs | split("\n")[] | select(test("(^|[^0-9])\($n)([^0-9]|$)"))] - [$prs[].branch])}'
+  fi
+  rm -f "$tmp"
+}
+
+# comments.json: [{"path","line","body"}]; GitHub rejects lines outside the diff.
+pr_review() {
+  local pr="$1" event="$2" body="$3" comments="${4:-}" sha
+  case "$event" in
+    comment) event=COMMENT ;;
+    request-changes) event=REQUEST_CHANGES ;;
+    approve) event=APPROVE ;;
+    *) die "pr-review: use comment|request-changes|approve" ;;
+  esac
+  [ -f "$body" ] || die "body file not found: $body"
+  sha="${ASTROLABE_REVIEW_SHA:-}"
+  [ -n "$sha" ] || die "set ASTROLABE_REVIEW_SHA to the commit that was reviewed"
+  if [ -n "$comments" ]; then jq -e 'type == "array"' "$comments" >/dev/null || die "comments must be a JSON array"; fi
+  jq -n --rawfile body "$body" --arg event "$event" --arg sha "$sha" \
+    --slurpfile c "${comments:-/dev/null}" \
+    '{body: $body, event: $event, commit_id: $sha,
+      comments: [($c[0] // [])[] | {path, line, body, side: "RIGHT"}]}' \
+    | gh api -X POST "$(api_repo)/pulls/$pr/reviews" --input - --jq .html_url
 }
 
 plugin_dir() { cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd; }
@@ -441,6 +501,9 @@ usage: sync.sh <command> [args]
   parent <issue>                      parent issue number; empty if none
   sub-create <parent> <title> <body-file> [label]  create and link a sub-issue, print its number
   sub-link <parent> <issue>           link an existing issue as a sub-issue
+  review-target <issue-or-pr>         the PRs and branches of an issue, or the issues of a PR
+  pr-review <pr> <comment|request-changes|approve> <body-file> [comments-json]
+                                      post a PR review; needs ASTROLABE_REVIEW_SHA
   comment <issue> <file>              post a comment
   stage <issue> <spec|planned|in-progress|review>
   ensure-labels                       create the astrolabe:* stage labels
@@ -459,6 +522,7 @@ usage: sync.sh <command> [args]
   tasks-in <plan-file> [open|done|all]
   next-from <facts-json-file|->
   children-from <split-file> <issues-json-file>
+  prs-for <issue> <prs-json-file>
 
 env: ASTROLABE_REPO=owner/name  ASTROLABE_ROOT=/path/to/repo
 EOF
@@ -472,6 +536,9 @@ main() {
     tick-in) tick_in "$@" ;;
     tasks-in) tasks_in "$@" ;;
     next-from) need jq; next_from "$@" ;;
+    prs-for) need jq; prs_for "$@" ;;
+    review-target) need gh; need jq; review_target "$@" ;;
+    pr-review) need gh; need jq; pr_review "$@" ;;
     children-from) need jq; children_from "$@" ;;
     children) need gh; need jq; children "$@" ;;
     design) need gh; need jq; design_of "$@" ;;

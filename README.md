@@ -75,6 +75,7 @@ A feature that is too big for one pull request can be split into linked sub-issu
 | `/astrolabe:implement` | Builds the plan, one commit per task |
 | `/astrolabe:verify` | Runs the checks and reviews the diff against the spec |
 | `/astrolabe:ship` | Pushes the branch and opens the pull request |
+| `/astrolabe:review` | Reviews anyone's pull request or branch against its issue |
 
 Options for `flow`:
 
@@ -86,6 +87,16 @@ Options for `flow`:
 | `--skip-explore` | Skip the impact analysis for a feature |
 | `--draft` | Open the pull request as a draft |
 | `--all` | Keep going through every sub-issue that is ready |
+
+### Review a teammate's work
+
+```
+/astrolabe:review 42
+```
+
+Give it an issue or a pull request number. It finds the work, checks it against every requirement and the approved design, and shows you what is done, missing, wrong or extra. It works in a separate copy, so your own branch is not touched, and it doesn't run the author's code unless you add `--run`. Nothing is posted on the pull request unless you say so.
+
+It also works for issues that were not written with Astrolabe.
 
 ### Configure
 
@@ -122,7 +133,7 @@ All settings are in [`astrolabe.default.json`](plugins/astrolabe/templates/astro
 
 ### What it writes
 
-- **On GitHub:** issues, marked sections in the issue body, comments, `astrolabe:*` labels, branches and pull requests. It never changes text that people wrote in an issue.
+- **On GitHub:** issues, marked sections in the issue body, comments, `astrolabe:*` labels, branches, pull requests, and reviews when you ask for them. It never changes text that people wrote in an issue.
 - **In your repository:** everything goes in `.diffward/`. The settings are in `astrolabe.json`, which you commit to share them with your team. The working copy is in `astrolabe/`, which git ignores.
 
 ## Development

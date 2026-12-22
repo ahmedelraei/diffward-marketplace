@@ -203,6 +203,37 @@ s2 state 2 set branch '"feat/2"'
 s2 state 2 set verified "\"$(git -C "$T/repo2" rev-parse feat/2)\""
 check "facts: verified uses issue branch" "$(s2 next 2 | jq -r .facts.verified)" "true"
 
+# finding the work for an issue
+cat > "$T/prs.json" <<'J'
+[{"number":70,"title":"Docs","body":"see #66","author":{"login":"ali"},"state":"OPEN","isDraft":false,"baseRefName":"main","headRefName":"docs","headRefOid":"a","isCrossRepository":false,"closingIssuesReferences":[]},
+ {"number":71,"title":"WASL","body":"","author":{"login":"sara"},"state":"OPEN","isDraft":false,"baseRefName":"main","headRefName":"wasl","headRefOid":"b","isCrossRepository":true,"closingIssuesReferences":[{"number":66}]},
+ {"number":60,"title":"Old","body":null,"author":{"login":"sara"},"state":"CLOSED","isDraft":false,"baseRefName":"main","headRefName":"feat/66-old","headRefOid":"c","isCrossRepository":false,"closingIssuesReferences":[]},
+ {"number":72,"title":"Other #660","body":"#166","author":{"login":"omar"},"state":"OPEN","isDraft":false,"baseRefName":"main","headRefName":"feat/661-x","headRefOid":"d","isCrossRepository":false,"closingIssuesReferences":[]}]
+J
+check "review: PRs of an issue, best first" "$("$S" prs-for 66 "$T/prs.json" | jq -r 'map("\(.number):\(.link)") | join(" ")')" "71:closes 70:mentions 60:branch"
+mkdir -p "$T/bin3"
+cat > "$T/bin3/gh" <<'GH'
+#!/usr/bin/env bash
+case "$1 $2" in
+  "pr view") [ "$3" = 71 ] && jq '.[1]' "$PRS" ;;
+  "pr list") cat "$PRS" ;;
+  "api -X") cat > "$PRS.posted"; echo "https://github.com/o/r/pull/71#review" ;;
+esac
+GH
+chmod +x "$T/bin3/gh"
+s3() { ( cd "$T/repo2" && PRS="$T/prs.json" PATH="$T/bin3:$PATH" "$S" "$@" ); }
+check "review: number is a PR" "$(s3 review-target 71 | jq -c '[.kind,.issues,.pr.author,.pr.fork]')" '["pr",[66],"sara",true]'
+check "review: number is an issue" "$(s3 review-target 66 | jq -c '[.kind,(.prs|length)]')" '["issue",3]'
+printf 'Nice work.\n' > "$T/rev.md"; echo '[{"path":"a.ts","line":3,"body":"null here"}]' > "$T/inline.json"
+check "review: posts and links" "$(ASTROLABE_REVIEW_SHA=b s3 pr-review 71 comment "$T/rev.md" "$T/inline.json")" "https://github.com/o/r/pull/71#review"
+check "review: payload" "$(jq -c '[.event,.commit_id,.comments[0].line,.comments[0].side]' "$T/prs.json.posted")" '["COMMENT","b",3,"RIGHT"]'
+ASTROLABE_REVIEW_SHA=b s3 pr-review 71 comment "$T/rev.md" >/dev/null
+check "review: no inline comments" "$(jq -c .comments "$T/prs.json.posted")" "[]"
+rm "$T/prs.json.posted"
+s3 pr-review 71 comment "$T/rev.md" >/dev/null 2>&1 || true
+ASTROLABE_REVIEW_SHA=b s3 pr-review 71 merge "$T/rev.md" >/dev/null 2>&1 || true
+check "review: bad calls post nothing" "$(ls "$T/prs.json.posted" 2>/dev/null)" ""
+
 # working copy location
 check "working copy is invisible to git" "$(git -C "$T/repo2" status --porcelain)" ""
 OLD="$T/old"; mkdir -p "$OLD/.astrolabe/66" "$OLD/.claude"; git -C "$OLD" init -q
