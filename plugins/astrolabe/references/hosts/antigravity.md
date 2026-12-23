@@ -4,7 +4,7 @@ Apply these wherever the conventions or a skill describe Claude Code. Your actua
 
 | Astrolabe says | In Antigravity |
 |---|---|
-| `/astrolabe:<name> N`, shown to the user | The same |
+| `/astrolabe:<name> N`, shown to the user | `/<name> N`. The Antigravity app lists plugin skills by their short name. If the user says it is not in their menu, suggest `/astrolabe:<name> N` |
 | Invoke or run `/astrolabe:<name>` (the Skill tool) | Read `$PLUGIN/skills/<name>/SKILL.md` and follow it, with the same arguments |
 | Run the `astrolabe-<role>` agent | `invoke_subagent`: see below |
 | Continue the same agent (SendMessage) | Send the idle subagent a message. It wakes up with what it already knows |

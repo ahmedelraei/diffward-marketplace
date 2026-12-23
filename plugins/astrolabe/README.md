@@ -63,6 +63,8 @@ agy plugin install https://github.com/ahmedelraei/diffward-plugins/tree/main/plu
 It stops when it needs you. To continue later, run `flow` again with the issue number.
 
 > **In Codex,** write commands with `$` instead of `/`: `$astrolabe:flow 42`.
+>
+> **In the Antigravity app,** leave out `astrolabe:`: `/init`, `/flow 42`. The app lists each command by its short name.
 
 ### Codex and Antigravity
 
