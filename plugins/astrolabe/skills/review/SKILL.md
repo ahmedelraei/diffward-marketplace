@@ -15,7 +15,7 @@ Run `sync review-target N`. N may be an issue or a pull request.
 
 - **Issue** (`kind: issue`): `prs` lists its pull requests, open and strongest link first. One open PR: use it, and say which. Several: show them with author and state, and ask which. A PR whose link is only `mentions` may just refer to the issue: check its title and diff before relying on it.
 - **No PR:** offer the `branches` found. If there are none, say that nothing on GitHub looks like work for this issue, and ask for a branch, or whether to review the local checkout.
-- **Pull request** (`kind: pr`): `issues` holds the issues it closes. If there are none, look at `mentions` and confirm with the user which issue it is for. Without an issue there is nothing to compare with: say so, and offer the built-in `/code-review` instead.
+- **Pull request** (`kind: pr`): `issues` holds the issues it closes. If there are none, look at `mentions` and confirm with the user which issue it is for. Without an issue there is nothing to compare with: say so, and offer the tool's built-in code review instead (`/code-review` in Claude Code).
 - **Split issue:** if `sync children N` is not empty, show the sub-issues with their PRs and ask which to review.
 - `--branch <name>` reviews that branch. `--local` reviews the current checkout, uncommitted changes included.
 

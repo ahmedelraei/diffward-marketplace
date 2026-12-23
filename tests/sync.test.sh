@@ -3,6 +3,7 @@ set -euo pipefail
 S="$(cd "$(dirname "$0")/.." && pwd)/plugins/astrolabe/scripts/sync.sh"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 fail=0
+unset CODEX_HOME CODEX_SANDBOX CODEX_THREAD_ID ASTROLABE_HOST
 check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1"; diff <(echo "$3") <(echo "$2") || true; fail=1; fi; }
 
 printf 'Human text\n\nmore\n' > "$T/body.md"
@@ -277,12 +278,36 @@ check "only the config shows in git" "$(git -C "$OLD" status --porcelain -uall |
 
 P="$(cd "$(dirname "$0")/.." && pwd)/plugins/astrolabe"
 check "no description is cut off by a YAML comment" \
-  "$(grep -lE '^description: [^"].* #' "$P"/skills/*/SKILL.md "$P"/agents/*.md || true)" ""
+  "$(grep -lE '^description: [^"].* #' "$P"/skills/*/SKILL.md "$P"/roles/*.md || true)" ""
 
 check "every skill loads the conventions once" \
   "$(grep -L 'conventions.md` (relative to this skill.s directory), unless its text is already' "$P"/skills/*/SKILL.md || true)" ""
 used="$(grep -ohE '`sync [a-z-]+' "$P"/skills/*/SKILL.md "$P"/references/*.md | sed 's/`sync //' | sort -u)"
 known="$("$S" help | sed -nE 's/^  ([a-z-]+)( .*)?$/\1/p' | sort -u; echo help)"
 check "every sync command in the docs exists" "$(comm -23 <(echo "$used") <(echo "$known" | sort -u) | tr '\n' ' ')" ""
+
+# other coding tools
+at() { mkdir -p "$T/$1"; cp -R "$P/scripts" "$P/templates" "$T/$1/"; echo "$T/$1/scripts/sync.sh"; }
+cx="$(at home/.codex/plugins/cache/diffward/astrolabe/1)"; ag="$(at home/.gemini/config/plugins/astrolabe)"; cl="$(at home/.claude/plugins/cache/diffward/astrolabe/1)"
+check "host: from the install folder" "$("$cx" host) $("$ag" host) $("$cl" host)" "codex antigravity claude-code"
+check "host: workspace plugin in Antigravity" "$("$(at proj/.agents/plugins/astrolabe)" host)" "antigravity"
+check "host: custom CODEX_HOME" "$(CODEX_HOME="$T/mycodex/" "$(at mycodex/plugins/astrolabe)" host)" "codex"
+check "host: Codex sandbox, unknown folder" "$(env -u CLAUDECODE CODEX_SANDBOX=seatbelt "$S" host)" "codex"
+check "host: Claude Code from a clone" "$(CLAUDECODE=1 CODEX_HOME=/x CODEX_SANDBOX=seatbelt "$S" host)" "claude-code"
+check "host: can be set by hand" "$(ASTROLABE_HOST=antigravity "$cx" host)" "antigravity"
+if ASTROLABE_HOST=vim "$S" host >/dev/null 2>&1; then check "host: rejects unknown" yes no; else echo "ok   host: rejects unknown"; fi
+rm -f "$T/.diffward/astrolabe.json"
+check "model: Claude names never reach other tools" "$("$cx" agent-model explorer impact)$("$ag" agent-model explorer impact)" ""
+echo '{"agents":{"reviewer":"opus"},"hosts":{"codex":{"agents":{"explorer":{"impact":"gpt-x"}}},"antigravity":{"agents":{"reviewer":"pro","explorer":"sonnet"}}}}' > "$T/.diffward/astrolabe.json"
+check "model: set per tool" "$("$cx" agent-model explorer impact) $("$ag" agent-model reviewer) $("$cl" agent-model reviewer)" "gpt-x pro opus"
+if "$ag" agent-model explorer >/dev/null 2>&1; then check "model: Antigravity rejects Claude names" yes no; else echo "ok   model: Antigravity rejects Claude names"; fi
+rm -f "$T/.diffward/astrolabe.json"
+R="$P/../.."
+check "one version everywhere" "$(jq -r '.version // empty, .metadata.version // empty, (.plugins[]?.version // empty)' "$P"/.*-plugin/plugin.json "$R/.claude-plugin/marketplace.json" | sort -u | wc -l | tr -d ' ')" "1"
+check "Claude Code registers every role" "$(jq -r '.agents[]' "$P/.claude-plugin/plugin.json" | sort)" "$(cd "$P" && ls ./roles/*.md)"
+check "files named in the manifests exist" "$(cd "$P" && for f in $(jq -r '.skills // empty, .logo // empty, .interface.logo // empty, .interface.composerIcon // empty' .codex-plugin/plugin.json .antigravity-plugin/plugin.json); do [ -e "$f" ] || echo "$f"; done)" ""
+sub="$(sed -n '/^## Permissions/,/^## Agents/p' "$P/references/hosts/codex.md" | grep -oE '`[a-z-]+`' | tr -d '`' | sort -u)"
+need_net="$(sed -n '/^main()/,$p' "$S" | grep -oE '^    [a-z-]+\) need gh' | sed -E 's/ *([a-z-]+)\).*/\1/'; echo next; echo show)"
+check "Codex guide lists every command that needs the network" "$(comm -23 <(echo "$need_net" | sort -u) <(echo "$sub") | tr '\n' ' ')" ""
 
 exit $fail

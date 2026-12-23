@@ -1,0 +1,43 @@
+{
+  "name": "astrolabe",
+  "version": "0.7.0",
+  "description": "Takes a GitHub issue to a pull request: spec, design, plan, build, checks and review, with your approval at each key step.",
+  "author": {
+    "name": "Diffward",
+    "url": "https://www.diffward.dev"
+  },
+  "homepage": "https://www.diffward.dev/plugins/astrolabe/",
+  "repository": "https://github.com/ahmedelraei/diffward-plugins",
+  "license": "MIT",
+  "keywords": [
+    "github",
+    "issues",
+    "workflow",
+    "planning",
+    "code-review"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Astrolabe",
+    "shortDescription": "From GitHub issue to pull request",
+    "longDescription": "Takes a GitHub issue to a pull request: spec, design, plan, build, checks and review, with your approval at each key step. GitHub holds the spec, design, plan and progress, so work can resume at any time.",
+    "developerName": "Diffward",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://www.diffward.dev/plugins/astrolabe/",
+    "privacyPolicyURL": "https://www.diffward.dev/privacy/",
+    "termsOfServiceURL": "https://www.diffward.dev/terms/",
+    "defaultPrompt": [
+      "Take GitHub issue 42 from spec to pull request with Astrolabe",
+      "Draft a GitHub issue for my idea and plan it with Astrolabe",
+      "Review a pull request against its GitHub issue with Astrolabe"
+    ],
+    "brandColor": "#17323A",
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/logo.png"
+  }
+}

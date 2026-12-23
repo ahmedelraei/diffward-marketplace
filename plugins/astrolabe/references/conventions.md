@@ -6,10 +6,15 @@ Every Astrolabe skill follows these rules. Read this file once per session, not 
 
 `PLUGIN` is the plugin root: two directories above the running skill's base directory (`<PLUGIN>/skills/<name>/`). If `CLAUDE_PLUGIN_ROOT` is set in the environment, it is the same directory.
 
-- Sync helper: `"$PLUGIN/scripts/sync.sh"` (abbreviated `sync` below). Run `sync help` for all commands.
+- Sync helper: `bash "$PLUGIN/scripts/sync.sh"` (abbreviated `sync` below). Run `sync help` for all commands.
+- Agent instructions: `$PLUGIN/roles/astrolabe-<role>.md`.
 - Templates: `$PLUGIN/templates/{feat,fix}/{spec,plan,pr-body}.md`, `$PLUGIN/templates/issue.md`.
 
 Requires `git`, `gh` (authenticated) and `jq`. If one is missing, stop and tell the user what to install; do not work around it.
+
+## The tool you are running in
+
+These rules and the skills use Claude Code's names for tools and commands. Run `sync host` once per session. If it prints `codex` or `antigravity`, read `$PLUGIN/references/hosts/<name>.md` now and follow it wherever it differs. If it names the wrong tool, set `ASTROLABE_HOST` on every `sync` call. In Claude Code there is nothing more to read.
 
 ## Source of truth
 
@@ -37,7 +42,7 @@ Astrolabe comments start with a marker line so skills can find the latest one of
 
 ## Agents
 
-The plugin ships three agents. Their names are namespaced when the plugin is installed:
+The plugin ships three agents. In Claude Code they are registered under these names:
 
 | Agent | Registered as | Used by |
 |---|---|---|
@@ -45,7 +50,7 @@ The plugin ships three agents. Their names are namespaced when the plugin is ins
 | `astrolabe-implementer` | `astrolabe:astrolabe-implementer` | implement |
 | `astrolabe-reviewer` | `astrolabe:astrolabe-reviewer` | verify, review |
 
-**Models.** Before starting an agent, run `sync agent-model <agent> [mode]` and pass its output as the Agent tool's `model`. When it prints nothing, pass no model, so the agent inherits the session's. Config `agents` sets them:
+**Models.** Before starting an agent, run `sync agent-model <agent> [mode]` and pass its output as the Agent tool's `model`. When it prints nothing, pass no model, so the agent inherits the session's. Config `agents` sets them for Claude Code, and `hosts.<name>.agents` for the other tools:
 
 ```json
 "agents": {
@@ -107,7 +112,7 @@ This applies to every gate, and to creating an issue or a PR, or posting a revie
 
 1. **Show the full text in the chat.** Write the whole draft (title, body, labels, target repo) as normal rendered Markdown in your reply. Do not shorten it, summarise it or only link to a file.
 2. **Ask at the end of that same message**, in one line, e.g. "Create this issue in `owner/repo`? Say yes, or tell me what to change." Then end your turn and wait.
-3. **Never ask for approval in a question dialog** (AskUserQuestion). It can hide the chat text behind it, and its preview pane cuts long drafts off. Dialogs are only for short choices that need no draft to read.
+3. **Never ask for approval in a question dialog** (such as AskUserQuestion). It can hide the chat text behind it, and its preview pane cuts long drafts off. Dialogs are only for short choices that need no draft to read.
 4. **One approval at a time.** The set of sub-issues from one split counts as one. Do not bundle it with other questions.
 5. **Show diagrams drawn, never only as Mermaid source.** See `/astrolabe:design`, section 4.
 6. **No open questions in a draft.** Ask them first and wait for the answers, then write the draft from those. If you notice one while drafting, stop and ask it instead of writing "Assumed: …". The only exception is a point the user has said someone else must answer, with a default the user agreed to.

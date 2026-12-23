@@ -32,7 +32,7 @@ Show the proposed `.diffward/astrolabe.json`. Only include keys that differ from
 - Design (`design`): features get a design with diagrams, which the user approves before the plan. `approve: false` publishes it without asking; `enabled: false` skips it.
 - Splitting (`split`): large features are offered as sub-issues when a plan needs more than `maxTasks` tasks (default 8). `enabled: false` turns the offer off.
 - Token use: features stop after the plan so that building starts in a fresh, cheaper session (`flow.pauseAfterPlan`), and one agent does up to three related tasks (`implement.tasksPerAgent`). Keep the defaults unless the user asks.
-- Agent models (`agents`): by default every agent inherits the session's model, except impact mapping, which runs on `sonnet`. Offer a cheaper model only where it is safe (impact mapping), and keep root cause and review on `inherit` unless the user asks otherwise.
+- Agent models (`agents`): by default every agent inherits the session's model, except impact mapping, which runs on `sonnet`. In Codex and Antigravity every agent inherits by default, and `hosts.<name>.agents` changes that. Offer a cheaper model only where it is safe (impact mapping), and keep root cause and review on `inherit` unless the user asks otherwise.
 
 ## 4. Write
 After the user confirms:

@@ -12,7 +12,7 @@ First read `../../references/conventions.md` (relative to this skill's directory
 1. `sync pull N`, then resolve the type and track.
 2. Track `light` (chore, docs): a spec is not needed. Say so and point to `/astrolabe:plan N`, unless the user asks for a spec anyway; then use the feat template.
 3. Read `body.md`, the comments (`gh issue view N --comments`) and any existing `spec.md`.
-4. Look at the code just enough to make the spec concrete: find the modules, endpoints, screens or commands the issue names (Grep or Glob for the terms it uses, and read the matching lines rather than whole files). Deep impact analysis belongs to `/astrolabe:explore`; do not do it here.
+4. Look at the code just enough to make the spec concrete: find the modules, endpoints, screens or commands the issue names (search for the terms it uses, and read the matching lines rather than whole files). Deep impact analysis belongs to `/astrolabe:explore`; do not do it here.
 
 ## 2. Fill the gaps
 List what the template needs and the issue does not say. Do not ask about what the code or the issue's linked documents already answer.

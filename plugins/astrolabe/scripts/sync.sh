@@ -429,16 +429,42 @@ slug() {
     | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//' | cut -c1-40 | sed -E 's/-+$//'
 }
 
-# Prints the model to pass to the Agent tool, or nothing for "inherit".
+# The coding tool running Astrolabe: installs land under each tool's own folder.
+host() {
+  local dir
+  dir="$(plugin_dir)"
+  if [ -n "${ASTROLABE_HOST:-}" ]; then
+    case "$ASTROLABE_HOST" in
+      claude-code|codex|antigravity) echo "$ASTROLABE_HOST"; return ;;
+      *) die "ASTROLABE_HOST: use claude-code, codex or antigravity" ;;
+    esac
+  fi
+  case "$dir/" in
+    */.claude/*) echo claude-code; return ;;
+    */.codex/*) echo codex; return ;;
+    */.gemini/*|*/.agents/plugins/*) echo antigravity; return ;;
+  esac
+  if [ -n "${CODEX_HOME:-}" ]; then
+    case "$dir/" in "${CODEX_HOME%/}"/*) echo codex; return ;; esac
+  fi
+  if [ -z "${CLAUDECODE:-}" ] && [ -n "${CODEX_SANDBOX:-}${CODEX_THREAD_ID:-}" ]; then echo codex; else echo claude-code; fi
+}
+
+# Prints the model to start an agent with, or nothing for "inherit".
 # An agent's setting is either a model name or an object keyed by mode.
 agent_model() {
-  local agent="$1" mode="${2:-}" m
-  m="$(config ".agents[\"$agent\"] as \$a
+  local agent="$1" mode="${2:-}" m h from=.agents
+  h="$(host)" || return 1
+  [ "$h" = claude-code ] || from=".hosts[\"$h\"].agents"
+  m="$(config "$from[\"$agent\"] as \$a
     | if (\$a | type) == \"object\" then (\$a[\"$mode\"] // \$a.default // \"inherit\") else (\$a // \"inherit\") end")"
-  case "$m" in
-    inherit|"") ;;
-    sonnet|opus|haiku|fable) echo "$m" ;;
-    *) die "agents.$agent${mode:+.$mode}: unknown model '$m' (use inherit, sonnet, opus, haiku or fable)" ;;
+  case "$h:$m" in
+    *:inherit|*:) ;;
+    claude-code:sonnet|claude-code:opus|claude-code:haiku|claude-code:fable) echo "$m" ;;
+    claude-code:*) die "agents.$agent${mode:+.$mode}: unknown model '$m' (use inherit, sonnet, opus, haiku or fable)" ;;
+    antigravity:flash_lite|antigravity:flash|antigravity:pro) echo "$m" ;;
+    antigravity:*) die "hosts.antigravity.agents.$agent${mode:+.$mode}: unknown model '$m' (use inherit, flash_lite, flash or pro)" ;;
+    *) echo "$m" ;; # Codex model names change often; Codex rejects a wrong one itself
   esac
 }
 
@@ -567,6 +593,7 @@ usage: sync.sh <command> [args]
   track <type>                        feat|fix|light
   slug <text>                         branch-safe slug
   agent-model <agent> [mode]          model for an agent; empty means inherit
+  host                                claude-code, codex or antigravity
 
   section-get <body-file> <name>          offline helpers
   section-set <body-file> <name> <file>
@@ -576,7 +603,7 @@ usage: sync.sh <command> [args]
   children-from <split-file> <issues-json-file>
   prs-for <issue> <prs-json-file>
 
-env: ASTROLABE_REPO=owner/name  ASTROLABE_ROOT=/path/to/repo
+env: ASTROLABE_REPO=owner/name  ASTROLABE_ROOT=/path/to/repo  ASTROLABE_HOST=<tool>
 EOF
 }
 
@@ -598,6 +625,7 @@ main() {
     sub-create) need gh; need jq; sub_create "$@" ;;
     sub-link) need gh; sub_link "$@" ;;
     agent-model) need jq; agent_model "$@" ;;
+    host) host ;;
     next)
       need gh; need jq
       f="$(facts "$1" "${2:-false}")"

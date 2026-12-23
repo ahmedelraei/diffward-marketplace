@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "GitHub-issue-driven agent workflows for Claude Code",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "plugins": [
     {
       "name": "astrolabe",
       "source": "./plugins/astrolabe",
       "description": "Issue → spec → explore → design → plan → implement → verify → ship, with feat and fix tracks. GitHub is the source of truth.",
-      "version": "0.6.0",
+      "version": "0.7.0",
       "category": "development",
       "keywords": ["github", "issues", "workflow", "agents", "spec", "planning", "bugfix"]
     }

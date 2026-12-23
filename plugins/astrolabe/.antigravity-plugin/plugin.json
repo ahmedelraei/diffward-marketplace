@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "astrolabe",
+  "displayName": "Astrolabe",
+  "version": "0.7.0",
+  "description": "Takes a GitHub issue to a pull request: spec, design, plan, build, checks and review, with your approval at each key step.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Take GitHub issue 42 from spec to pull request with Astrolabe",
+    "Draft a GitHub issue for my idea and plan it with Astrolabe",
+    "Review a pull request against its GitHub issue with Astrolabe"
+  ],
+  "author": {
+    "name": "Diffward",
+    "url": "https://www.diffward.dev"
+  },
+  "homepage": "https://www.diffward.dev/plugins/astrolabe/",
+  "repository": "https://github.com/ahmedelraei/diffward-plugins",
+  "license": "MIT",
+  "keywords": [
+    "github",
+    "issues",
+    "workflow",
+    "planning",
+    "code-review"
+  ]
+}

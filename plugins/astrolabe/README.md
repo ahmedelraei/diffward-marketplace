@@ -6,6 +6,8 @@
 
 **From GitHub issue to pull request, with you in control.**
 
+For Claude Code, Codex and Antigravity
+
 [![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fahmedelraei%2Fdiffward-plugins%2Fmain%2Fplugins%2Fastrolabe%2F.claude-plugin%2Fplugin.json&query=%24.version&label=version&color=blue)](.claude-plugin/plugin.json) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Commands](#commands) · [Review](#review-a-teammates-work) · [Use fewer tokens](#use-fewer-tokens) · [Configure](#configure)
@@ -23,14 +25,29 @@ Give Astrolabe an idea, a bug or an issue number. It writes the spec, designs th
 
 You need [`git`](https://git-scm.com), [`jq`](https://jqlang.org) and the [GitHub CLI](https://cli.github.com), signed in with `gh auth login`.
 
-**1. Install**
+**1. Install it in the tool you use**
+
+Claude Code:
 
 ```bash
 claude plugin marketplace add ahmedelraei/diffward-plugins
 claude plugin install astrolabe@diffward
 ```
 
-**2. Set up your repository, once.** Start Claude Code in a repository hosted on GitHub and run:
+Codex:
+
+```bash
+codex plugin marketplace add ahmedelraei/diffward-plugins
+codex plugin add astrolabe@diffward
+```
+
+Antigravity:
+
+```bash
+agy plugin install https://github.com/ahmedelraei/diffward-plugins/tree/main/plugins/astrolabe
+```
+
+**2. Set up your repository, once.** Start your tool in a repository hosted on GitHub and run:
 
 ```
 /astrolabe:init
@@ -44,6 +61,15 @@ claude plugin install astrolabe@diffward
 ```
 
 It stops when it needs you. To continue later, run `flow` again with the issue number.
+
+> **In Codex,** write commands with `$` instead of `/`: `$astrolabe:flow 42`.
+
+### Codex and Antigravity
+
+The steps, approvals and results on GitHub are the same in every tool, so you can plan in one and build in another on the same computer. Two things differ:
+
+- **Permissions.** Both run commands in a sandbox without network access, and Codex also blocks `git commit` there. Astrolabe asks for permission for the commands that need it.
+- **Agents.** They start as the tool's own subagents with Astrolabe's instructions, and use your session's model unless you [set another](#configure).
 
 ## How it works
 
@@ -128,7 +154,7 @@ Give it an issue or a pull request number. It checks the work against every requ
 
 Every step re-reads the whole conversation, so long sessions cost the most. Astrolabe keeps them short:
 
-- **A fresh session for building.** After planning a feature, `flow` stops. Open a new session, or run `/clear`, and run `/astrolabe:flow` with the issue number. Everything it needs is in the issue.
+- **A fresh session for building.** After planning a feature, `flow` stops. Open a new session (`/clear` in Claude Code, `/new` in Codex) and run `/astrolabe:flow` with the issue number. Everything it needs is in the issue.
 - **Code stays with the agents.** Agents read the code and report back. Checks print pass or fail, with the full log saved to a file.
 - **Related tasks share an agent,** so the same code isn't learned twice. Each task still gets its own checks and commit.
 
@@ -170,7 +196,8 @@ It also helps to turn off connectors and plugins you don't need while coding.
 | `types.gates` | see below | Where it stops for approval |
 | `design` | on, with approval | The design stage: `enabled`, `approve` |
 | `split` | on, 8 tasks | Splitting large features: `enabled`, `maxTasks` |
-| `agents` | see below | The model each agent uses |
+| `agents` | see below | The model each agent uses in Claude Code |
+| `hosts` | session's model | The same for `codex` and `antigravity`, e.g. `"hosts": { "antigravity": { "agents": { "explorer": "flash" } } }` |
 | `flow.pauseAfterPlan` | `true` | Stop after planning a feature, to build in a fresh session |
 | `implement.tasksPerAgent` | `3` | How many related tasks one agent may do; `1` uses a new agent for each |
 | `storage` | `github` | `local` or `both` also save the spec, design and plan as files in your repository |

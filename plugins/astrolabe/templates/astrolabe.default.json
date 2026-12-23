@@ -72,5 +72,13 @@
   },
   "implement": {
     "tasksPerAgent": 3
+  },
+  "hosts": {
+    "codex": {
+      "agents": {}
+    },
+    "antigravity": {
+      "agents": {}
+    }
   }
 }
