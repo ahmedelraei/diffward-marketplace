@@ -16,7 +16,7 @@ First read `../../references/conventions.md` (relative to this skill's directory
 - If `.diffward/astrolabe.json` is missing, suggest `/astrolabe:init` once, then go on with the defaults.
 
 ## 2. Decide the next stage
-Run `sync next N [true|false]`, passing `true` when `--skip-explore` was given. It prints `{next, facts}`. Its decision is final unless the user asked for something else:
+Run `sync next N [true|false]`, passing `true` when `--skip-explore` was given. It prints `{next, resume, facts}`. `resume` is the command the user types to run `flow` on this issue in the current tool. The decision in `next` is final unless the user asked for something else:
 
 | `next` | Run |
 |---|---|
@@ -53,9 +53,9 @@ Invoke the stage's skill (the Skill tool, `astrolabe:<name>`, with the issue num
 - the track is `feat`, and this session also ran `spec`, `explore` or `design` for the issue;
 - `sync config .flow.pauseAfterPlan` is `true`, and `--no-pause` was not given.
 
-By then the conversation is full of questions and drafts that building does not need, and every later step would re-read them. Everything that matters is on GitHub. Stop, and say so in two lines: the plan is saved, and building is cheaper in a new session (or after `/clear`) with `/astrolabe:flow N`. If the user would rather go on here, go on.
+By then the conversation is full of questions and drafts that building does not need, and every later step would re-read them. Everything that matters is on GitHub. Stop, and say so in two lines: the plan is saved, and building is cheaper in a new session (or after `/clear`) with the `resume` command. If the user would rather go on here, go on.
 
-When `flow` stops before `done`, end with the exact command that resumes: `/astrolabe:flow N`, plus any options still in effect.
+When `flow` stops before `done`, end with the exact command that resumes: `resume` from the last `sync next N`, copied as printed, plus any options still in effect.
 
 ## 4. Sub-issues
 `plan` may split a large feature (`/astrolabe:split`). From then on `sync next N` works from the sub-issues in `facts.children`, each with a status: `done` (closed), `review` (PR open), `active` (started), `ready`, or `blocked` (waits for a sibling to be merged).

@@ -14,7 +14,7 @@ Requires `git`, `gh` (authenticated) and `jq`. If one is missing, stop and tell 
 
 ## The tool you are running in
 
-These rules and the skills use Claude Code's names for tools and commands. Run `sync host` once per session. If it prints `codex` or `antigravity`, read `$PLUGIN/references/hosts/<name>.md` now and follow it wherever it differs. If it names the wrong tool, set `ASTROLABE_HOST` on every `sync` call. In Claude Code there is nothing more to read.
+These rules and the skills use Claude Code's names for tools and commands. Run `sync host` once per session, and again whenever you have to re-read this file. If it prints `codex` or `antigravity`, read `$PLUGIN/references/hosts/<name>.md` now and follow it wherever it differs. If it names the wrong tool, set `ASTROLABE_HOST` on every `sync` call. In Claude Code there is nothing more to read.
 
 ## Source of truth
 

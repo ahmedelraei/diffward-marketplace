@@ -1,6 +1,6 @@
 {
   "name": "astrolabe",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Takes a GitHub issue to a pull request: spec, design, plan, build, checks and review, with your approval at each key step.",
   "author": {
     "name": "Diffward",

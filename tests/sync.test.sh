@@ -114,6 +114,9 @@ check "next: facts says explore" "$(echo "$out" | jq -r .next)" "explore"
 check "facts: open tasks" "$(echo "$out" | jq -r .facts.openTasks)" "1"
 out="$(cd "$T/repo" && ASTROLABE_ROOT="$T/repo" PATH="$T/bin:$PATH" "$S" next 5 true)"
 check "next: skip explore -> implement" "$(echo "$out" | jq -r .next)" "implement"
+for h in claude-code:/astrolabe:flow codex:\$astrolabe:flow antigravity:/flow; do
+  check "next: resume command in ${h%%:*}" "$(cd "$T/repo" && ASTROLABE_HOST="${h%%:*}" ASTROLABE_ROOT="$T/repo" PATH="$T/bin:$PATH" "$S" next 5 | jq -r .resume)" "${h#*:} 5"
+done
 
 # sub-issues
 cat > "$T/split.md" <<'MD'

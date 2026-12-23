@@ -450,6 +450,15 @@ host() {
   if [ -z "${CLAUDECODE:-}" ] && [ -n "${CODEX_SANDBOX:-}${CODEX_THREAD_ID:-}" ]; then echo codex; else echo claude-code; fi
 }
 
+# The flow command as the user has to type it in this tool.
+flow_command() {
+  case "$(host)" in
+    codex) echo "\$astrolabe:flow $1" ;;
+    antigravity) echo "/flow $1" ;; # its app lists plugin skills without the plugin name
+    *) echo "/astrolabe:flow $1" ;;
+  esac
+}
+
 # Prints the model to start an agent with, or nothing for "inherit".
 # An agent's setting is either a model name or an object keyed by mode.
 agent_model() {
@@ -570,7 +579,7 @@ usage: sync.sh <command> [args]
   set-section <issue> <name> <file>   replace an astrolabe:<name> section in the issue body
   tick <issue> <task-id>              mark a plan task (e.g. T2) done on GitHub
   tasks <issue> [open|done|all]       list plan tasks as id<TAB>status<TAB>text
-  next <issue> [skip-explore:true|false]  {next, facts}: the stage flow should run next
+  next <issue> [skip-explore:true|false]  {next, resume, facts}: the stage flow should run next, and the command that resumes flow
   design <issue>                      approved design, own or the main issue's; empty if none
   children <issue>                    sub-issues with status done|review|active|ready|blocked
   parent <issue>                      parent issue number; empty if none
@@ -629,7 +638,8 @@ main() {
     next)
       need gh; need jq
       f="$(facts "$1" "${2:-false}")"
-      echo "$f" | jq --arg next "$(echo "$f" | next_from)" '{next: $next, facts: .}' ;;
+      echo "$f" | jq --arg next "$(echo "$f" | next_from)" --arg resume "$(flow_command "$1")" \
+        '{next: $next, resume: $resume, facts: .}' ;;
     tasks) need gh; need jq; pull "$1"; tasks_in "$(issue_dir "$1")/plan.md" "${2:-all}" ;;
     pull) need gh; need jq; pull "$@" ;;
     show)
